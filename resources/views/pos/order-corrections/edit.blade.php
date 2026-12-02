@@ -275,6 +275,206 @@
             line-height: 1.35
         }
 
+        .correction-discount-control {
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+            min-width: 105px
+        }
+
+        .correction-discount-control>.correction-discount {
+            min-width: 0;
+            flex: 1
+        }
+
+        .correction-discount-stepper {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 2px;
+            flex: 0 0 25px
+        }
+
+        .correction-discount-stepper button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid #d7e5da;
+            border-radius: 5px;
+            background: #f2f8f3;
+            color: #176b4b;
+            font-size: 10px;
+            line-height: 1
+        }
+
+        .correction-discount-stepper button:hover {
+            background: #dcefe1;
+            color: #105239
+        }
+
+        .correction-discount::-webkit-inner-spin-button,
+        .correction-discount::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0
+        }
+
+        .correction-discount {
+            appearance: textfield;
+            -moz-appearance: textfield
+        }
+
+        /* The modal palette follows the active POS theme while retaining the green light-theme design. */
+        .correction-dialog {
+            --correction-dialog-surface: #fff;
+            --correction-dialog-text: #26352c;
+            --correction-dialog-muted: #68776d;
+            --correction-dialog-border: #dce9df;
+            --correction-dialog-header-start: #f4faf5;
+            --correction-dialog-header-end: #eaf4ed;
+            --correction-dialog-footer: #fbfdfb;
+            --correction-dialog-summary: #f5faf6;
+            --correction-dialog-title: #194d34;
+            --correction-dialog-danger-bg: #fff7f6;
+            --correction-dialog-danger-border: #f0d9d8;
+            --correction-dialog-danger-text: #a3312a;
+            --correction-dialog-icon-bg: #e7f4ea;
+            --correction-dialog-icon-color: #176b4b;
+        }
+
+        .correction-dialog .modal-content {
+            color: var(--correction-dialog-text);
+            background: var(--correction-dialog-surface);
+            border: 1px solid var(--correction-dialog-border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 22px 65px rgba(15, 55, 34, .22)
+        }
+
+        .correction-dialog .modal-header {
+            color: var(--correction-dialog-text);
+            border-bottom: 1px solid var(--correction-dialog-border);
+            background: linear-gradient(135deg, var(--correction-dialog-header-start), var(--correction-dialog-header-end))
+        }
+
+        .correction-dialog .modal-title {
+            font-weight: 850;
+            color: var(--correction-dialog-title)
+        }
+
+        .correction-dialog .modal-body {
+            padding: 1.25rem;
+            color: var(--correction-dialog-text);
+            background: var(--correction-dialog-surface)
+        }
+
+        .correction-dialog .modal-footer {
+            color: var(--correction-dialog-text);
+            border-top: 1px solid var(--correction-dialog-border);
+            background: var(--correction-dialog-footer)
+        }
+
+        .correction-dialog .text-muted {
+            color: var(--correction-dialog-muted) !important
+        }
+
+        .correction-dialog-summary {
+            color: var(--correction-dialog-text);
+            border: 1px solid var(--correction-dialog-border);
+            border-radius: 12px;
+            background: var(--correction-dialog-summary);
+            padding: 12px
+        }
+
+        .correction-dialog-summary strong {
+            font-variant-numeric: tabular-nums
+        }
+
+        .correction-dialog-danger {
+            border-color: var(--correction-dialog-danger-border);
+            background: var(--correction-dialog-danger-bg)
+        }
+
+        .correction-dialog-danger .correction-dialog-title {
+            color: var(--correction-dialog-danger-text)
+        }
+
+        .correction-dialog-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--correction-dialog-icon-bg);
+            color: var(--correction-dialog-icon-color);
+            font-size: 19px
+        }
+
+        .correction-dialog-danger .correction-dialog-icon {
+            background: #fde9e7;
+            color: #b83c32
+        }
+
+        /* Support Bootstrap theme attributes and common POS dark-theme classes. */
+        :is(html, body)[data-bs-theme="dark"] .correction-dialog,
+        :is(html, body)[data-theme="dark"] .correction-dialog,
+        :is(html, body)[data-color-scheme="dark"] .correction-dialog,
+        html.dark .correction-dialog,
+        body.dark .correction-dialog,
+        html.dark-mode .correction-dialog,
+        body.dark-mode .correction-dialog,
+        html.dark-theme .correction-dialog,
+        body.dark-theme .correction-dialog,
+        .theme-dark .correction-dialog,
+        .dark-mode .correction-dialog,
+        .dark-theme .correction-dialog {
+            --correction-dialog-surface: #17221b;
+            --correction-dialog-text: #e7f0e9;
+            --correction-dialog-muted: #aab9ae;
+            --correction-dialog-border: #35483b;
+            --correction-dialog-header-start: #1b3023;
+            --correction-dialog-header-end: #213a2b;
+            --correction-dialog-footer: #1b2a21;
+            --correction-dialog-summary: #202f26;
+            --correction-dialog-title: #d7f0df;
+            --correction-dialog-danger-bg: #352321;
+            --correction-dialog-danger-border: #67413d;
+            --correction-dialog-danger-text: #ffaaa1;
+            --correction-dialog-icon-bg: #244332;
+            --correction-dialog-icon-color: #9be0b4;
+        }
+
+        :is(html, body)[data-bs-theme="dark"] .correction-dialog .btn-close,
+        :is(html, body)[data-theme="dark"] .correction-dialog .btn-close,
+        :is(html, body)[data-color-scheme="dark"] .correction-dialog .btn-close,
+        html.dark .correction-dialog .btn-close,
+        body.dark .correction-dialog .btn-close,
+        html.dark-mode .correction-dialog .btn-close,
+        body.dark-mode .correction-dialog .btn-close,
+        html.dark-theme .correction-dialog .btn-close,
+        body.dark-theme .correction-dialog .btn-close,
+        .theme-dark .correction-dialog .btn-close,
+        .dark-mode .correction-dialog .btn-close,
+        .dark-theme .correction-dialog .btn-close {
+            filter: invert(1) grayscale(100%) brightness(190%);
+            opacity: .9
+        }
+
+        :is(html, body)[data-bs-theme="dark"] .correction-dialog-danger .correction-dialog-icon,
+        :is(html, body)[data-theme="dark"] .correction-dialog-danger .correction-dialog-icon,
+        :is(html, body)[data-color-scheme="dark"] .correction-dialog-danger .correction-dialog-icon,
+        html.dark .correction-dialog-danger .correction-dialog-icon,
+        body.dark .correction-dialog-danger .correction-dialog-icon,
+        html.dark-mode .correction-dialog-danger .correction-dialog-icon,
+        body.dark-mode .correction-dialog-danger .correction-dialog-icon,
+        html.dark-theme .correction-dialog-danger .correction-dialog-icon,
+        body.dark-theme .correction-dialog-danger .correction-dialog-icon,
+        .theme-dark .correction-dialog-danger .correction-dialog-icon,
+        .dark-mode .correction-dialog-danger .correction-dialog-icon,
+        .dark-theme .correction-dialog-danger .correction-dialog-icon {
+            background: #512d2a;
+            color: #ffaaa1
+        }
+
         @media(max-width:767px) {
             .pos-main:has(.correction-wrap) {
                 padding: 10px !important
@@ -344,25 +544,29 @@
                     <i class="bi bi-cash-coin fs-3"></i>
                     <div class="flex-grow-1">
                         <h2 class="h6 fw-bold mb-1">Cash adjustment needs confirmation</h2>
-                        @php
-                            $requiredAdjustmentType =
-                                (float) $pendingAdjustment->difference_amount > 0 ? 'collected' : 'refunded';
-                        @endphp
                         @if ((float) $pendingAdjustment->difference_amount > 0)
                             <p class="mb-2">The corrected total is higher. Collect an additional
                                 <strong>${{ number_format(abs((float) $pendingAdjustment->difference_amount), 2) }}</strong>
-                                before marking this adjustment as settled.</p>
+                                before marking this adjustment as settled.
+                            </p>
+                            @php
+                                $requiredAdjustmentType = 'collected';
+                            @endphp
                         @else
                             <p class="mb-2">The corrected total is lower. Refund
                                 <strong>${{ number_format(abs((float) $pendingAdjustment->difference_amount), 2) }}</strong>
-                                before marking this adjustment as settled.</p>
+                                before marking this adjustment as settled.
+                            </p>
+                            @php
+                                $requiredAdjustmentType = 'refunded';
+                            @endphp
                         @endif
                         <div class="small mb-3">Correction #{{ $pendingAdjustment->correction_id }} · Original
                             ${{ number_format((float) $pendingAdjustment->original_total, 2) }} → corrected
                             ${{ number_format((float) $pendingAdjustment->corrected_total, 2) }}</div>
                         <form method="POST"
                             action="{{ route('pos.corrections.adjustments.settle', [$order->order_id, $pendingAdjustment->correction_id]) }}"
-                            class="row g-2">
+                            class="row g-2" id="cashAdjustmentForm" novalidate>
                             @csrf
                             <input type="hidden" name="return_to" value="{{ $returnTo }}">
                             <input type="hidden" name="adjustment_type" value="{{ $requiredAdjustmentType }}">
@@ -370,13 +574,14 @@
                                 <label class="form-label small fw-semibold">Cash collection / refund confirmation
                                     note</label>
                                 <input type="text" class="form-control" name="payment_adjustment_note" minlength="5"
-                                    maxlength="1000" required
-                                    placeholder="e.g. Additional cash received at counter / refund handed to customer">
+                                    maxlength="1000" placeholder="e.g. Cash handed to customer at counter">
+                                <div class="small text-danger mt-1 d-none" id="paymentAdjustmentNoteError">Enter a
+                                    confirmation note of at least 5 characters.</div>
                             </div>
                             <div class="col-12 col-lg-4 d-flex align-items-end">
-                                <button type="submit" class="btn correction-btn w-100"
-                                    onclick="return confirm('Confirm that the cash difference has actually been {{ $requiredAdjustmentType }}?')">
-                                    <i class="bi bi-check-circle me-1"></i>Confirm {{ $requiredAdjustmentType }}
+                                <button type="button" class="btn correction-btn w-100" id="reviewCashAdjustmentBtn">
+                                    <i class="bi bi-check-circle me-1"></i>Review {{ $requiredAdjustmentType }}
+                                    confirmation
                                 </button>
                             </div>
                         </form>
@@ -386,7 +591,8 @@
                 </div>
             </div>
         @else
-            <form method="POST" action="{{ route('pos.corrections.update', $order->order_id) }}" id="orderCorrectionForm">
+            <form method="POST" action="{{ route('pos.corrections.update', $order->order_id) }}" id="orderCorrectionForm"
+                novalidate>
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="return_to" value="{{ $returnTo }}">
@@ -402,32 +608,23 @@
                     </div>
 
                     <div class="correction-soft p-2 mb-3">
-                        <label for="customer_id" class="form-label fw-semibold small">Customer</label>
-                        @php
-                            $walkInCustomerValue = '__WALK_IN__';
-                            $selectedCustomerId = old('customer_id', $order->customer_id ?? $walkInCustomerValue);
-                            $walkInSelected =
-                                $selectedCustomerId === null ||
-                                $selectedCustomerId === '' ||
-                                (string) $selectedCustomerId === $walkInCustomerValue;
-                        @endphp
-                        <select name="customer_id" id="customer_id" class="form-select">
-                            <option value="{{ $walkInCustomerValue }}" @selected($walkInSelected)>Walk-in / no linked
-                                customer</option>
+                        <label for="customer_id" class="form-label fw-semibold small">Customer (optional)</label>
+                        <select name="customer_id" id="customer_id" class="form-select" data-optional
+                            aria-describedby="customerSelectionHelp">
+                            <option value=""
+                                {{ (string) (old('customer_id', $order->customer_id) ?? '') === '' ? 'selected' : '' }}>
+                                Walk-in / no linked customer</option>
                             @foreach ($correctionCustomers as $customer)
-                                @php
-                                    $isInactiveLinkedCustomer =
-                                        $customer->user_id !== null &&
-                                        (strtolower((string) $customer->user?->status) !== 'active' ||
-                                            strtolower((string) $customer->user?->role?->role_name) !== 'customer');
-                                @endphp
-                                <option value="{{ $customer->customer_id }}" @selected((string) $selectedCustomerId === (string) $customer->customer_id)>
-                                    {{ $customer->name }}{{ $customer->phone ? ' · ' . $customer->phone : '' }}{{ $isInactiveLinkedCustomer ? ' · Inactive account (current order)' : '' }}
+                                <option value="{{ $customer->customer_id }}"
+                                    {{ (string) old('customer_id', $order->customer_id) === (string) $customer->customer_id ? 'selected' : '' }}>
+                                    {{ $customer->name }}{{ $customer->phone ? ' · ' . $customer->phone : '' }}{{ $customer->user_id !== null && (strtolower((string) $customer->user?->status) !== 'active' || strtolower((string) $customer->user?->role?->role_name) !== 'customer') ? ' · Inactive account (current order)' : '' }}
                                 </option>
                             @endforeach
                         </select>
-                        <div class="small text-muted mt-2">Discounts are applied to individual product lines only.
-                            Unselected products keep their full price.</div>
+                        <div class="small text-muted mt-2" id="customerSelectionHelp">
+                            Choose <strong>Walk-in / no linked customer</strong> to remove the customer link from this sale.
+                            Discounts are applied to individual product lines only; unselected products keep their full price.
+                        </div>
                     </div>
 
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
@@ -462,8 +659,11 @@
                                                 @foreach ($products as $product)
                                                     <option value="{{ $product->product_id }}"
                                                         data-price="{{ (float) $product->price }}"
-                                                        @selected((string) ($item['product_id'] ?? '') === (string) $product->product_id)>
-                                                        {{ $product->product_name }}{{ $product->status !== 'Active' ? ' (Inactive · existing order)' : '' }}
+                                                        data-stock-now="{{ $product->isStockTracked() ? (int) $product->qty : '' }}"
+                                                        data-stock-after-restore="{{ $product->isStockTracked() ? (int) $product->qty + (int) ($restoreQtyByProduct[$product->product_id] ?? 0) : '' }}"
+                                                        {{ isset($item['product_id']) && (string) $item['product_id'] === (string) $product->product_id ? 'selected' : '' }}>
+                                                        {{ $product->product_name }} ·
+                                                        {{ $product->isStockTracked() ? 'Stock now: ' . (int) $product->qty . ' · After receipt return: ' . ((int) $product->qty + (int) ($restoreQtyByProduct[$product->product_id] ?? 0)) : 'Non-stock item' }}{{ $product->status !== 'Active' ? ' · Inactive (existing order)' : '' }}
                                                     </option>
                                                 @endforeach
                                             </select>
@@ -476,10 +676,24 @@
                                                 name="items[{{ $index }}][unit_price]" min="0"
                                                 max="99999999.99" step="0.01"
                                                 value="{{ $item['unit_price'] ?? ($item['price'] ?? 0) }}" required></td>
-                                        <td><input type="number" class="form-control correction-discount"
-                                                name="items[{{ $index }}][discount_percent]" min="0"
-                                                max="{{ $maxDiscountPercent }}" step="0.01"
-                                                value="{{ $item['discount_percent'] ?? 0 }}" required></td>
+                                        <td>
+                                            <div class="correction-discount-control">
+                                                <input type="number" class="form-control correction-discount"
+                                                    name="items[{{ $index }}][discount_percent]" min="0"
+                                                    max="{{ $maxDiscountPercent }}" step="any"
+                                                    value="{{ $item['discount_percent'] ?? 0 }}" required>
+                                                <span class="correction-discount-stepper">
+                                                    <button type="button" class="correction-discount-step-up"
+                                                        title="Increase by 5 percentage points"
+                                                        aria-label="Increase discount by 5 percentage points"><i
+                                                            class="bi bi-chevron-up"></i></button>
+                                                    <button type="button" class="correction-discount-step-down"
+                                                        title="Decrease by 5 percentage points"
+                                                        aria-label="Decrease discount by 5 percentage points"><i
+                                                            class="bi bi-chevron-down"></i></button>
+                                                </span>
+                                            </div>
+                                        </td>
                                         <td class="text-end text-danger correction-line-discount-value">$0.00</td>
                                         <td class="text-end fw-bold correction-line-total">$0.00</td>
                                         <td class="text-end"><button type="button"
@@ -517,12 +731,17 @@
                                     class="text-danger">*</span></label>
                             <select name="reason" id="reason" class="form-select" required>
                                 <option value="">Choose a reason</option>
-                                <option value="wrong_product" @selected(old('reason') === 'wrong_product')>Wrong product</option>
-                                <option value="wrong_quantity" @selected(old('reason') === 'wrong_quantity')>Wrong quantity</option>
-                                <option value="wrong_customer" @selected(old('reason') === 'wrong_customer')>Wrong customer</option>
-                                <option value="wrong_price_discount" @selected(old('reason') === 'wrong_price_discount')>Wrong price / discount
+                                <option value="wrong_product" {{ old('reason') === 'wrong_product' ? 'selected' : '' }}>
+                                    Wrong product</option>
+                                <option value="wrong_quantity" {{ old('reason') === 'wrong_quantity' ? 'selected' : '' }}>
+                                    Wrong quantity</option>
+                                <option value="wrong_customer" {{ old('reason') === 'wrong_customer' ? 'selected' : '' }}>
+                                    Wrong customer</option>
+                                <option value="wrong_price_discount"
+                                    {{ old('reason') === 'wrong_price_discount' ? 'selected' : '' }}>Wrong price / discount
                                 </option>
-                                <option value="other" @selected(old('reason') === 'other')>Other correction</option>
+                                <option value="other" {{ old('reason') === 'other' ? 'selected' : '' }}>Other correction
+                                </option>
                             </select>
                         </div>
                         <div class="col-12 col-md-6">
@@ -552,6 +771,120 @@
                 </div>
             </form>
         @endif
+
+        @if ($pendingAdjustment)
+            @php
+                $cashAdjustmentAmount = abs((float) $pendingAdjustment->difference_amount);
+                $cashAdjustmentIsRefund = $requiredAdjustmentType === 'refunded';
+            @endphp
+            <div class="modal fade correction-dialog" id="cashAdjustmentConfirmModal" tabindex="-1"
+                aria-labelledby="cashAdjustmentConfirmTitle" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="correction-dialog-icon {{ $cashAdjustmentIsRefund ? 'text-danger' : '' }}"><i
+                                        class="bi {{ $cashAdjustmentIsRefund ? 'bi-cash-coin' : 'bi-wallet2' }}"></i></span>
+                                <div>
+                                    <h5 class="modal-title" id="cashAdjustmentConfirmTitle">Confirm
+                                        {{ $cashAdjustmentIsRefund ? 'customer refund' : 'additional cash collection' }}
+                                    </h5>
+                                    <div class="small text-muted">Order #{{ $order->order_id }} · Correction
+                                        #{{ $pendingAdjustment->correction_id }}</div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div
+                                class="correction-dialog-summary {{ $cashAdjustmentIsRefund ? 'correction-dialog-danger' : '' }} mb-3">
+                                <div class="small text-muted">
+                                    {{ $cashAdjustmentIsRefund ? 'Refund amount to hand to the customer' : 'Additional cash amount to collect' }}
+                                </div>
+                                <div class="display-6 fw-bold correction-dialog-title">
+                                    ${{ number_format($cashAdjustmentAmount, 2) }}</div>
+                                <div class="small text-muted">Original total
+                                    ${{ number_format((float) $pendingAdjustment->original_total, 2) }} · Corrected total
+                                    ${{ number_format((float) $pendingAdjustment->corrected_total, 2) }}</div>
+                            </div>
+                            <div class="small mb-2"><strong>Confirmed by:</strong>
+                                {{ auth()->user()?->name ?? 'Signed-in staff' }}{{ auth()->user()?->role?->role_name ? ' · ' . auth()->user()->role->role_name : '' }}
+                            </div>
+                            <div class="correction-dialog-summary mb-3">
+                                <div class="small text-muted mb-1">Confirmation note</div>
+                                <div class="small fw-semibold" id="cashAdjustmentConfirmNote">—</div>
+                            </div>
+                            <div class="small text-muted">Please verify that this exact amount has physically been
+                                {{ $cashAdjustmentIsRefund ? 'refunded to the customer' : 'received from the customer' }}.
+                                This confirmation records the staff action; it does not transfer money automatically.</div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-pos-outline" data-bs-dismiss="modal">Go back</button>
+                            <button type="button"
+                                class="btn {{ $cashAdjustmentIsRefund ? 'btn-danger' : 'correction-btn' }}"
+                                id="confirmCashAdjustmentBtn">I confirm ${{ number_format($cashAdjustmentAmount, 2) }}
+                                {{ $cashAdjustmentIsRefund ? 'was refunded' : 'was received' }}</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        <div class="modal fade correction-dialog" id="correctionNoticeModal" tabindex="-1"
+            aria-labelledby="correctionNoticeTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="correctionNoticeTitle">Check correction details</h5><button
+                            type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0" id="correctionNoticeMessage"></p>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn correction-btn"
+                            data-bs-dismiss="modal">Understood</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade correction-dialog" id="correctionSaveConfirmModal" tabindex="-1"
+            aria-labelledby="correctionSaveConfirmTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="d-flex align-items-center gap-3"><span class="correction-dialog-icon"><i
+                                    class="bi bi-shield-check"></i></span>
+                            <div>
+                                <h5 class="modal-title" id="correctionSaveConfirmTitle">Save order correction?</h5>
+                                <div class="small text-muted">Order #{{ $order->order_id }}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">The corrected receipt and inventory will be saved. The original receipt
+                            values will remain in correction history.</p>
+                        <div class="correction-dialog-summary mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2"><span
+                                    class="small text-muted">Corrected total</span><strong class="fs-5"
+                                    id="saveConfirmTotal">$0.00</strong></div>
+                            <div class="d-flex justify-content-between align-items-center"><span class="small text-muted"
+                                    id="saveConfirmDifferenceLabel">Cash adjustment</span><strong
+                                    id="saveConfirmDifferenceAmount">$0.00</strong></div>
+                            <div class="small text-muted mt-2" id="saveConfirmDifferenceHint"></div>
+                        </div>
+                        <div class="small text-muted">Saved by: {{ auth()->user()?->name ?? 'Signed-in staff' }}. If the
+                            corrected total changes, the system will require a separate cash collection/refund confirmation.
+                        </div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-pos-outline"
+                            data-bs-dismiss="modal">Review again</button><button type="button"
+                            class="btn correction-btn" id="confirmSaveCorrectionBtn"><i
+                                class="bi bi-check2-circle me-1"></i>Save correction</button></div>
+                </div>
+            </div>
+        </div>
 
         <details class="correction-history">
             <summary>
@@ -698,31 +1031,92 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const body = document.getElementById('correctionItemsBody');
-            if (!body) return;
-
+            const correctionForm = document.getElementById('orderCorrectionForm');
+            const cashAdjustmentForm = document.getElementById('cashAdjustmentForm');
             const products = @json($productOptions);
             const currentTotal = {{ json_encode((float) $order->final_price) }};
             const maximumDiscountPercent = {{ json_encode((float) $maxDiscountPercent) }};
             const saveButton = document.getElementById('saveCorrectionBtn');
-            let rowIndex = body.querySelectorAll('tr').length;
+            const noticeModalElement = document.getElementById('correctionNoticeModal');
+            const saveModalElement = document.getElementById('correctionSaveConfirmModal');
+            const cashModalElement = document.getElementById('cashAdjustmentConfirmModal');
+            const noticeModal = noticeModalElement && window.bootstrap ? bootstrap.Modal.getOrCreateInstance(
+                noticeModalElement) : null;
+            const saveModal = saveModalElement && window.bootstrap ? bootstrap.Modal.getOrCreateInstance(
+                saveModalElement) : null;
+            const cashModal = cashModalElement && window.bootstrap ? bootstrap.Modal.getOrCreateInstance(
+                cashModalElement) : null;
+            let rowIndex = body ? body.querySelectorAll('tr').length : 0;
+            let lastTotals = {
+                subtotal: 0,
+                discountAmount: 0,
+                finalTotal: currentTotal,
+                difference: 0
+            };
+            let pendingFocus = null;
 
-            const money = value => '$' + (Number(value || 0)).toFixed(2);
+            const money = value => '$' + Number(value || 0).toFixed(2);
+            const roundMoney = value => Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+
+            function showNotice(title, message, focusTarget = null) {
+                const titleNode = document.getElementById('correctionNoticeTitle');
+                const messageNode = document.getElementById('correctionNoticeMessage');
+                if (titleNode) titleNode.textContent = title;
+                if (messageNode) messageNode.textContent = message;
+                pendingFocus = focusTarget;
+                if (noticeModal) {
+                    noticeModal.show();
+                } else {
+                    const fallback = document.getElementById('correctionNoticeModal');
+                    if (fallback) fallback.querySelector('#correctionNoticeMessage').textContent = message;
+                }
+            }
+
+            noticeModalElement?.addEventListener('hidden.bs.modal', () => {
+                if (pendingFocus && typeof pendingFocus.focus === 'function') pendingFocus.focus();
+                pendingFocus = null;
+            });
+
+            function productStockLabel(product) {
+                if (!product.stock_tracked) return 'Non-stock item';
+                return 'Stock now: ' + Number(product.stock_qty || 0) + ' · After receipt return: ' + Number(product
+                    .available_after_restore || 0);
+            }
+
+            function bindDiscountStepper(row) {
+                const input = row.querySelector('.correction-discount');
+                const up = row.querySelector('.correction-discount-step-up');
+                const down = row.querySelector('.correction-discount-step-down');
+                if (!input) return;
+
+                const changeByFive = direction => {
+                    const current = Number(input.value || 0);
+                    const next = Math.min(maximumDiscountPercent, Math.max(0, roundMoney(current + (direction *
+                        5))));
+                    input.value = next.toFixed(2);
+                    input.dispatchEvent(new Event('input', {
+                        bubbles: true
+                    }));
+                };
+
+                up?.addEventListener('click', () => changeByFive(1));
+                down?.addEventListener('click', () => changeByFive(-1));
+            }
 
             function refreshTotals() {
+                if (!body) return;
                 let subtotal = 0;
                 let discountAmount = 0;
                 body.querySelectorAll('tr').forEach(row => {
                     const quantity = Math.max(0, Number(row.querySelector('.correction-quantity')?.value ||
                         0));
                     const price = Math.max(0, Number(row.querySelector('.correction-price')?.value || 0));
-                    const lineSubtotal = Math.round((quantity * price + Number.EPSILON) * 100) / 100;
+                    const lineSubtotal = roundMoney(quantity * price);
                     const discountInput = row.querySelector('.correction-discount');
                     const discountPercent = Math.min(maximumDiscountPercent, Math.max(0, Number(
                         discountInput?.value || 0)));
-                    const lineDiscount = Math.round((lineSubtotal * discountPercent / 100 + Number
-                        .EPSILON) * 100) / 100;
-                    const lineTotal = Math.max(0, Math.round((lineSubtotal - lineDiscount + Number
-                        .EPSILON) * 100) / 100);
+                    const lineDiscount = roundMoney(lineSubtotal * discountPercent / 100);
+                    const lineTotal = Math.max(0, roundMoney(lineSubtotal - lineDiscount));
                     subtotal += lineSubtotal;
                     discountAmount += lineDiscount;
                     const discountCell = row.querySelector('.correction-line-discount-value');
@@ -731,11 +1125,16 @@
                     if (lineCell) lineCell.textContent = money(lineTotal);
                 });
 
-                subtotal = Math.round((subtotal + Number.EPSILON) * 100) / 100;
-                discountAmount = Math.round((discountAmount + Number.EPSILON) * 100) / 100;
-                const finalTotal = Math.max(0, Math.round((subtotal - discountAmount + Number.EPSILON) * 100) /
-                100);
-                const difference = finalTotal - currentTotal;
+                subtotal = roundMoney(subtotal);
+                discountAmount = roundMoney(discountAmount);
+                const finalTotal = Math.max(0, roundMoney(subtotal - discountAmount));
+                const difference = roundMoney(finalTotal - currentTotal);
+                lastTotals = {
+                    subtotal,
+                    discountAmount,
+                    finalTotal,
+                    difference
+                };
 
                 document.getElementById('correctionSubtotal').textContent = money(subtotal);
                 document.getElementById('correctionDiscount').textContent = money(discountAmount);
@@ -755,6 +1154,7 @@
             }
 
             function addRow(item = {}) {
+                if (!body) return;
                 const index = rowIndex++;
                 const row = document.createElement('tr');
                 row.className = 'correction-item-row';
@@ -762,7 +1162,7 @@
             <td><select class="form-select correction-product" name="items[${index}][product_id]" required></select></td>
             <td><input type="number" class="form-control correction-quantity" name="items[${index}][quantity]" min="1" max="1000" step="1" value="${Number(item.quantity || 1)}" required></td>
             <td><input type="number" class="form-control correction-price" name="items[${index}][unit_price]" min="0" max="99999999.99" step="0.01" value="${Number(item.unit_price ?? item.price ?? 0).toFixed(2)}" required></td>
-            <td><input type="number" class="form-control correction-discount" name="items[${index}][discount_percent]" min="0" max="${maximumDiscountPercent}" step="0.01" value="${Number(item.discount_percent || 0).toFixed(2)}" required></td>
+            <td><div class="correction-discount-control"><input type="number" class="form-control correction-discount" name="items[${index}][discount_percent]" min="0" max="${maximumDiscountPercent}" step="any" value="${Number(item.discount_percent || 0).toFixed(2)}" required><span class="correction-discount-stepper"><button type="button" class="correction-discount-step-up" title="Increase by 5 percentage points" aria-label="Increase discount by 5 percentage points"><i class="bi bi-chevron-up"></i></button><button type="button" class="correction-discount-step-down" title="Decrease by 5 percentage points" aria-label="Decrease discount by 5 percentage points"><i class="bi bi-chevron-down"></i></button></span></div></td>
             <td class="text-end text-danger correction-line-discount-value">$0.00</td>
             <td class="text-end fw-bold correction-line-total">$0.00</td>
             <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger remove-correction-item" aria-label="Remove product line"><i class="bi bi-trash"></i></button></td>
@@ -773,8 +1173,10 @@
                     const option = document.createElement('option');
                     option.value = product.id;
                     option.dataset.price = product.price;
-                    option.textContent = product.name + (product.status !== 'Active' ?
-                        ' (Inactive · existing order)' : '');
+                    option.dataset.stockNow = product.stock_qty ?? '';
+                    option.dataset.stockAfterRestore = product.available_after_restore ?? '';
+                    option.textContent = product.name + ' · ' + productStockLabel(product) + (product
+                        .status !== 'Active' ? ' · Inactive (existing order)' : '');
                     select.appendChild(option);
                 });
 
@@ -793,6 +1195,7 @@
                 });
 
                 row.querySelectorAll('input').forEach(input => input.addEventListener('input', refreshTotals));
+                bindDiscountStepper(row);
                 row.querySelector('.remove-correction-item').addEventListener('click', () => {
                     row.remove();
                     refreshTotals();
@@ -803,44 +1206,143 @@
             }
 
             document.getElementById('addCorrectionItem')?.addEventListener('click', () => addRow());
-            body.querySelectorAll('input').forEach(input => input.addEventListener('input', refreshTotals));
-            body.querySelectorAll('.correction-product').forEach(select => select.addEventListener('change', () => {
-                const selected = select.selectedOptions[0];
-                const row = select.closest('tr');
-                if (selected && row) row.querySelector('.correction-price').value = Number(selected
-                    .dataset.price || 0).toFixed(2);
-                refreshTotals();
-            }));
-            body.querySelectorAll('.remove-correction-item').forEach(button => button.addEventListener('click',
-            () => {
-                    button.closest('tr')?.remove();
-                    refreshTotals();
-                }));
-            document.getElementById('orderCorrectionForm')?.addEventListener('submit', event => {
-                if (!body.querySelector('tr')) {
-                    event.preventDefault();
-                    alert('Add at least one product line before saving the correction.');
+            if (body) {
+                body.querySelectorAll('input').forEach(input => input.addEventListener('input', refreshTotals));
+                body.querySelectorAll('.correction-product').forEach(select => select.addEventListener('change',
+                    () => {
+                        const selected = select.selectedOptions[0];
+                        const row = select.closest('tr');
+                        if (selected && row) row.querySelector('.correction-price').value = Number(selected
+                            .dataset.price || 0).toFixed(2);
+                        refreshTotals();
+                    }));
+                body.querySelectorAll('.correction-item-row').forEach(bindDiscountStepper);
+                body.querySelectorAll('.remove-correction-item').forEach(button => button.addEventListener('click',
+                    () => {
+                        button.closest('tr')?.remove();
+                        refreshTotals();
+                    }));
+            }
+
+            correctionForm?.addEventListener('submit', event => {
+                event.preventDefault();
+                if (!body || !body.querySelector('tr')) {
+                    showNotice('No product lines',
+                        'Add at least one product line before saving the correction.');
                     return;
                 }
+
                 const confirmation = document.getElementById('confirmation');
-                confirmation.value = confirmation.value.trim().toUpperCase();
-                if (confirmation.value !== 'CORRECT') {
-                    event.preventDefault();
-                    alert('Type CORRECT to confirm this update.');
-                    confirmation.focus();
+                if (confirmation) confirmation.value = confirmation.value.trim().toUpperCase();
+                if (!confirmation || confirmation.value !== 'CORRECT') {
+                    showNotice('Confirmation required',
+                        'Type CORRECT in the confirmation field before saving.', confirmation);
                     return;
                 }
-                if (!confirm(
-                        'Save this completed-order correction? The receipt and inventory will be updated, and the previous values will remain in audit history.'
-                        )) {
-                    event.preventDefault();
+
+                const requiredFields = Array.from(correctionForm.querySelectorAll('[required]'));
+                const invalidField = requiredFields.find(field => !field.checkValidity());
+                if (invalidField) {
+                    const label = correctionForm.querySelector(`label[for="${invalidField.id}"]`)
+                        ?.textContent?.trim();
+                    showNotice('Check required information', (label ? label + ': ' : '') + (invalidField
+                        .validationMessage || 'Please complete this field.'), invalidField);
                     return;
+                }
+
+                const selectedIds = Array.from(body.querySelectorAll('.correction-product')).map(select =>
+                    select.value);
+                if (new Set(selectedIds).size !== selectedIds.length) {
+                    showNotice('Duplicate product',
+                        'Each product can appear only once on the corrected receipt. Combine quantities in one line.'
+                    );
+                    return;
+                }
+
+                refreshTotals();
+                document.getElementById('saveConfirmTotal').textContent = money(lastTotals.finalTotal);
+                const differenceLabel = document.getElementById('saveConfirmDifferenceLabel');
+                const differenceAmount = document.getElementById('saveConfirmDifferenceAmount');
+                const differenceHint = document.getElementById('saveConfirmDifferenceHint');
+                if (Math.abs(lastTotals.difference) < 0.01) {
+                    differenceLabel.textContent = 'Cash adjustment';
+                    differenceAmount.textContent = '$0.00';
+                    differenceAmount.className = 'fw-bold text-success';
+                    differenceHint.textContent = 'No additional collection or refund will be required.';
+                } else if (lastTotals.difference > 0) {
+                    differenceLabel.textContent = 'Additional cash to collect';
+                    differenceAmount.textContent = money(lastTotals.difference);
+                    differenceAmount.className = 'fw-bold text-warning';
+                    differenceHint.textContent =
+                        'After saving, the system will ask staff to confirm that this exact amount was received.';
+                } else {
+                    differenceLabel.textContent = 'Refund to customer';
+                    differenceAmount.textContent = money(Math.abs(lastTotals.difference));
+                    differenceAmount.className = 'fw-bold text-danger';
+                    differenceHint.textContent =
+                        'After saving, the system will ask staff to confirm that this exact amount was physically refunded to the customer.';
+                }
+                saveModal?.show();
+            });
+
+            document.getElementById('confirmSaveCorrectionBtn')?.addEventListener('click', () => {
+                if (!correctionForm) return;
+                const confirmButton = document.getElementById('confirmSaveCorrectionBtn');
+                if (confirmButton) {
+                    confirmButton.disabled = true;
+                    confirmButton.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>Saving correction…';
                 }
                 if (saveButton) {
                     saveButton.disabled = true;
                     saveButton.innerHTML =
                         '<span class="spinner-border spinner-border-sm me-1"></span>Saving correction…';
                 }
+                HTMLFormElement.prototype.submit.call(correctionForm);
+            });
+
+            // Cash adjustment dialog explicitly shows the exact amount and authenticated staff member.
+            document.getElementById('reviewCashAdjustmentBtn')?.addEventListener('click', () => {
+                if (!cashAdjustmentForm) return;
+                const noteInput = cashAdjustmentForm.querySelector('[name="payment_adjustment_note"]');
+                const noteError = document.getElementById('paymentAdjustmentNoteError');
+                const note = (noteInput?.value || '').trim();
+                if (note.length < 5) {
+                    if (noteError) noteError.classList.remove('d-none');
+                    showNotice('Confirmation note required',
+                        'Enter a note of at least 5 characters describing who received or handed over the cash.',
+                        noteInput);
+                    return;
+                }
+                if (noteError) noteError.classList.add('d-none');
+                document.getElementById('cashAdjustmentConfirmNote').textContent = note;
+                cashModal?.show();
+            });
+
+            cashAdjustmentForm?.querySelector('[name="payment_adjustment_note"]')?.addEventListener('input',
+                event => {
+                    if (event.target.value.trim().length >= 5) {
+                        document.getElementById('paymentAdjustmentNoteError')?.classList.add('d-none');
+                    }
+                });
+
+            document.getElementById('confirmCashAdjustmentBtn')?.addEventListener('click', () => {
+                if (!cashAdjustmentForm) return;
+                const noteInput = cashAdjustmentForm.querySelector('[name="payment_adjustment_note"]');
+                if ((noteInput?.value || '').trim().length < 5) {
+                    cashModal?.hide();
+                    showNotice('Confirmation note required',
+                        'Enter a note of at least 5 characters before confirming the cash adjustment.',
+                        noteInput);
+                    return;
+                }
+                const button = document.getElementById('confirmCashAdjustmentBtn');
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML =
+                        '<span class="spinner-border spinner-border-sm me-1"></span>Recording confirmation…';
+                }
+                HTMLFormElement.prototype.submit.call(cashAdjustmentForm);
             });
 
             refreshTotals();

@@ -143,7 +143,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/password-toggle.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/cc-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/cc-theme-interactions.css') }}">
-</head>
+<link rel="stylesheet" href="{{ asset('assets/css/telegram-support-widget.css') }}">
+    </head>
 
 <body>
 
@@ -197,6 +198,7 @@
     <script src="{{ asset('assets/js/form-validation.js') }}"></script>
     <script src="{{ asset('assets/js/password-toggle.js') }}"></script>
     <script src="{{ asset('assets/js/cc-theme.js') }}"></script>
+    @include('partials.telegram-support-widget')
 </body>
 
 </html>

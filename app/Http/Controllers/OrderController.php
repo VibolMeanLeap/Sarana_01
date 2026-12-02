@@ -154,7 +154,7 @@ class OrderController extends Controller
             return response()->json([
                 'success' => true,
                 'replace_table' => $orders->currentPage() === 1,
-                'rows_html' => view('admin.partials.orders-table-body', compact('orders', 'orderStatuses'))->render(),
+                'rows_html' => view('admin.partials.orders-cards', compact('orders', 'orderStatuses'))->render(),
                 'pagination_html' => view('admin.partials.orders-pagination', compact('orders'))->render(),
                 'summary' => $summary,
                 'filtered_order_count' => $filteredOrderCount,

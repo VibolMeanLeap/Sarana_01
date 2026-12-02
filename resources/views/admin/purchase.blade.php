@@ -359,6 +359,81 @@
             color: #a53c3c
         }
 
+
+        /* Purchase register: one purchase per card */
+        .cc-p-card-section {
+            margin-top: 18px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px #204b300c;
+        }
+        .cc-p-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            padding: 16px;
+        }
+        .cc-p-record {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            padding: 16px;
+            border: 1px solid #e1ebe4;
+            border-radius: 16px;
+            background: linear-gradient(155deg, #fff 0%, #fbfdfb 100%);
+            box-shadow: 0 4px 14px #204b3009;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .cc-p-record:hover {
+            transform: translateY(-2px);
+            border-color: #c5ddcb;
+            box-shadow: 0 10px 24px #204b3013;
+        }
+        .cc-p-record-head, .cc-p-record-foot, .cc-p-record-product,
+        .cc-p-record-meta, .cc-p-record-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cc-p-record-head { align-items: flex-start; }
+        .cc-p-record-ref { font-size: 12px; font-weight: 900; color: #315d42; }
+        .cc-p-record-date { margin-top: 3px; font-size: 11px; color: #829087; }
+        .cc-p-record-icon {
+            width: 42px; height: 42px; flex: 0 0 42px;
+            display: grid; place-items: center; border-radius: 13px;
+            color: #176b4b; background: #e9f4ec; font-size: 19px;
+        }
+        .cc-p-record-product { justify-content: flex-start; align-items: flex-start; }
+        .cc-p-record-product-name { min-width: 0; font-size: 14px; line-height: 1.35; font-weight: 850; color: #203b2b; overflow-wrap: anywhere; }
+        .cc-p-record-product-sub { margin-top: 4px; font-size: 11px; color: #7a897f; }
+        .cc-p-record-data {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+        }
+        .cc-p-record-cell {
+            min-width: 0; padding: 11px 12px; border: 1px solid #edf2ed;
+            border-radius: 12px; background: #f8fbf8;
+        }
+        .cc-p-record-label { font-size: 9px; font-weight: 850; letter-spacing: .08em; color: #839087; text-transform: uppercase; }
+        .cc-p-record-value { margin-top: 4px; font-size: 14px; font-weight: 850; color: #294734; overflow-wrap: anywhere; }
+        .cc-p-record-value.total { color: #176b4b; font-size: 17px; }
+        .cc-p-record-supplier { padding: 10px 12px; border-radius: 11px; background: #f2f7f3; color: #496452; font-size: 12px; }
+        .cc-p-record-supplier strong { color: #294734; }
+        .cc-p-record-foot { padding-top: 11px; border-top: 1px solid #edf2ed; margin-top: auto; }
+        .cc-p-record-user { min-width: 0; color: #7a897f; font-size: 10px; overflow-wrap: anywhere; }
+        .cc-p-record-actions { justify-content: flex-end; flex-wrap: wrap; }
+        .cc-p-record-actions form { display: inline-flex; margin: 0; }
+        .cc-p-card-empty { grid-column: 1 / -1; padding: 44px 18px; text-align: center; color: #829087; }
+        .cc-p-card-empty i { display: block; margin-bottom: 9px; color: #8ab99a; font-size: 34px; }
+        @media (max-width: 1199px) { .cc-p-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 575px) {
+            .cc-p-card-grid { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 11px; }
+            .cc-p-record { padding: 14px; }
+        }
+
         @media(max-width:767px) {
             .cc-purchase {
                 padding: 14px;
@@ -369,6 +444,61 @@
                 padding: 13px
             }
         }
+    
+
+        /* SK Coffee Aura dark-mode support for Purchase cards */
+        html[data-cc-theme="dark"] .cc-purchase {
+            --g: var(--cc-theme-green);
+            --gd: #174b35;
+            --gs: var(--cc-theme-green-soft);
+            --line: var(--cc-theme-border);
+            background: linear-gradient(180deg, var(--cc-theme-surface-muted), var(--cc-theme-bg) 320px) !important;
+            color: var(--cc-theme-text) !important;
+        }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-title,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table-title,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-panel-title,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-ref,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-product-name,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-value,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-supplier strong { color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-sub,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-stat-label,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-panel-hint,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table-meta,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-date,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-product-sub,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-label,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-user { color: var(--cc-theme-muted) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-stat,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-panel,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-panel.secondary,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-card-section,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record {
+            background: var(--cc-theme-surface) !important;
+            border-color: var(--cc-theme-border) !important;
+            color: var(--cc-theme-text) !important;
+            box-shadow: var(--cc-theme-shadow);
+        }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table-head { background: var(--cc-theme-surface-raised) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-cell,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-supplier,
+        html[data-cc-theme="dark"] .cc-purchase .cc-preset,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-reset { background: var(--cc-theme-surface-muted) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-record-icon,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-stat-icon,
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-panel-icon { background: var(--cc-theme-green-soft) !important; color: var(--cc-theme-green) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .form-control,
+        html[data-cc-theme="dark"] .cc-purchase .form-select { background: var(--cc-theme-input) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table thead th { background: var(--cc-theme-surface-muted) !important; color: var(--cc-theme-muted) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table tbody td { color: var(--cc-theme-text) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-table tbody tr:hover { background: var(--cc-theme-hover) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-pagination .page-link { background: var(--cc-theme-surface-muted); border-color: var(--cc-theme-border); color: var(--cc-theme-text); }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-pagination .page-item.active .page-link { background: var(--cc-theme-green) !important; border-color: var(--cc-theme-green) !important; color: #102118 !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-iconbtn { background: var(--cc-theme-surface-muted) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-green) !important; }
+        html[data-cc-theme="dark"] .cc-purchase .cc-p-iconbtn.danger { background: #42282a !important; border-color: #654044 !important; color: #ffb7b4 !important; }
+
     </style>
     <div class="cc-purchase">
         @if (session('success'))
@@ -471,85 +601,84 @@
                 </div>
             </section>
         </form>
-        <section class="cc-p-table">
+        <section class="cc-p-card-section">
             <div class="cc-p-table-head">
                 <div>
                     <h2 class="cc-p-table-title">Purchase register</h2>
-                    <div class="cc-p-table-meta">{{ $purchases->total() }} matching records · Filtered outflow <strong
-                            class="text-success">${{ number_format($summary['spend'], 2) }}</strong></div>
-                </div><span class="badge rounded-pill text-bg-light border"><i
-                        class="bi bi-journal-check text-success me-1"></i>Stock-linked records</span>
+                    <div class="cc-p-table-meta">{{ $purchases->total() }} matching records · Filtered outflow
+                        <strong class="text-success">${{ number_format($summary['spend'], 2) }}</strong>
+                    </div>
+                </div>
+                <span class="badge rounded-pill text-bg-light border"><i class="bi bi-journal-check text-success me-1"></i>Stock-linked records</span>
             </div>
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th>REFERENCE</th>
-                            <th>PRODUCT</th>
-                            <th>SUPPLIER</th>
-                            <th class="text-end">QTY</th>
-                            <th class="text-end">UNIT COST</th>
-                            <th class="text-end">TOTAL</th>
-                            <th>RECORDED BY</th>
-                            <th>DATE</th>
-                            <th>RECEIPT</th>
-                            <th class="text-end">ACTIONS</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($purchases as $purchase)
-                            <tr>
-                                <td><span class="cc-p-id">#{{ $purchase->purchase_id }}</span></td>
-                                <td>
-                                    <div class="cc-p-product">{{ $purchase->product->product_name ?? 'Deleted product' }}
-                                    </div>
-                                    <div class="small text-muted">
-                                        {{ $purchase->product?->isStockTracked() ? 'Stock item' : 'Product unavailable' }}
-                                    </div>
-                                </td>
-                                <td>{{ $purchase->supplier->name ?? 'Unknown supplier' }}</td>
-                                <td class="text-end fw-semibold">{{ number_format($purchase->quantity) }}</td>
-                                <td class="text-end">${{ number_format($purchase->cost_price, 2) }}</td>
-                                <td class="text-end cc-p-total">${{ number_format($purchase->total_cost, 2) }}</td>
-                                <td>{{ $purchase->user->name ?? '—' }}</td>
-                                <td class="text-nowrap">{{ $purchase->purchase_date?->format('d M Y') ?? '—' }}</td>
-                                <td>
-                                    @if ($purchase->receipt_path)
-                                        <a href="{{ route('purchase.receipt', $purchase->purchase_id) }}"
-                                            class="cc-p-iconbtn" title="Download purchase receipt"><i
-                                            class="bi bi-file-earmark-arrow-down"></i></a>@else<span
-                                            class="small text-muted">Not attached</span>
-                                    @endif
-                                </td>
-                                <td class="text-end text-nowrap"><a
-                                        href="{{ route('purchase.edit', $purchase->purchase_id) }}" class="cc-p-iconbtn"
-                                        title="Edit purchase"><i class="bi bi-pencil-square"></i></a>
-                                    <form action="{{ route('purchase.destroy', $purchase->purchase_id) }}" method="POST"
-                                        class="d-inline"
-                                        onsubmit="return confirm('Reverse and remove purchase #{{ $purchase->purchase_id }}? This is allowed only when sufficient stock remains.');">
-                                        @csrf @method('DELETE')<button class="cc-p-iconbtn danger" type="submit"
-                                            title="Reverse purchase"><i class="bi bi-arrow-counterclockwise"></i></button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty<tr>
-                                <td colspan="10">
-                                    <div class="cc-p-empty"><i class="bi bi-receipt-cutoff d-block mb-2"></i>
-                                        <div class="fw-bold text-dark">No purchase records found</div>
-                                        <div class="small">Adjust the filters or record a supplier purchase.</div><a
-                                            href="{{ route('purchase.create') }}" class="cc-p-add d-inline-block mt-3"><i
-                                                class="bi bi-plus-lg me-1"></i> Record purchase</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="cc-p-card-grid">
+                @forelse ($purchases as $purchase)
+                    <article class="cc-p-record">
+                        <div class="cc-p-record-head">
+                            <div>
+                                <div class="cc-p-record-ref">PURCHASE #{{ $purchase->purchase_id }}</div>
+                                <div class="cc-p-record-date"><i class="bi bi-calendar3 me-1"></i>{{ $purchase->purchase_date?->format('d M Y') ?? 'Date unavailable' }}</div>
+                            </div>
+                            @if ($purchase->receipt_path)
+                                <a href="{{ route('purchase.receipt', $purchase->purchase_id) }}" class="cc-p-iconbtn" title="Download purchase receipt" aria-label="Download purchase receipt">
+                                    <i class="bi bi-file-earmark-arrow-down"></i>
+                                </a>
+                            @else
+                                <span class="badge rounded-pill text-bg-light border text-secondary">No receipt</span>
+                            @endif
+                        </div>
+
+                        <div class="cc-p-record-product">
+                            <span class="cc-p-record-icon"><i class="bi bi-box-seam"></i></span>
+                            <div class="min-w-0">
+                                <div class="cc-p-record-product-name">{{ $purchase->product?->product_name ?? 'Deleted product' }}</div>
+                                <div class="cc-p-record-product-sub">
+                                    {{ $purchase->product?->isStockTracked() ? 'Stock-tracked product' : 'Product unavailable' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cc-p-record-supplier"><i class="bi bi-truck me-2"></i>Supplier: <strong>{{ $purchase->supplier?->name ?? 'Unknown supplier' }}</strong></div>
+
+                        <div class="cc-p-record-data">
+                            <div class="cc-p-record-cell">
+                                <div class="cc-p-record-label">Quantity received</div>
+                                <div class="cc-p-record-value">{{ number_format((float) $purchase->quantity) }} units</div>
+                            </div>
+                            <div class="cc-p-record-cell">
+                                <div class="cc-p-record-label">Unit cost</div>
+                                <div class="cc-p-record-value">${{ number_format((float) $purchase->cost_price, 2) }}</div>
+                            </div>
+                            <div class="cc-p-record-cell" style="grid-column:1/-1">
+                                <div class="cc-p-record-label">Purchase total</div>
+                                <div class="cc-p-record-value total">${{ number_format((float) $purchase->total_cost, 2) }}</div>
+                            </div>
+                        </div>
+
+                        <div class="cc-p-record-foot">
+                            <div class="cc-p-record-user"><i class="bi bi-person-circle me-1"></i>{{ $purchase->user?->name ?? 'System / unavailable' }}</div>
+                            <div class="cc-p-record-actions">
+                                <a href="{{ route('purchase.edit', $purchase->purchase_id) }}" class="cc-p-iconbtn" title="Edit purchase" aria-label="Edit purchase"><i class="bi bi-pencil-square"></i></a>
+                                <form action="{{ route('purchase.destroy', $purchase->purchase_id) }}" method="POST" onsubmit="return confirm('Reverse and remove purchase #{{ $purchase->purchase_id }}? This is allowed only when sufficient stock remains.');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="cc-p-iconbtn danger" type="submit" title="Reverse purchase" aria-label="Reverse purchase"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="cc-p-card-empty">
+                        <i class="bi bi-receipt-cutoff"></i>
+                        <div class="fw-bold text-dark">No purchase records found</div>
+                        <div class="small">Adjust the filters or record a supplier purchase.</div>
+                        <a href="{{ route('purchase.create') }}" class="cc-p-add d-inline-block mt-3"><i class="bi bi-plus-lg me-1"></i>Record purchase</a>
+                    </div>
+                @endforelse
             </div>
             <div class="cc-p-pagination">
-                <div class="small text-muted">Showing
-                    {{ $purchases->firstItem() ?? 0 }}–{{ $purchases->lastItem() ?? 0 }} of {{ $purchases->total() }}
-                    records</div>{{ $purchases->onEachSide(1)->links() }}
+                <div class="small text-muted">Showing {{ $purchases->firstItem() ?? 0 }}–{{ $purchases->lastItem() ?? 0 }} of {{ $purchases->total() }} records</div>
+                {{ $purchases->onEachSide(1)->links() }}
             </div>
         </section>
     </div>

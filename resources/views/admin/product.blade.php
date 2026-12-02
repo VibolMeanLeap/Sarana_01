@@ -73,6 +73,83 @@
     @media(max-width:1399px){.cc-prod-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-prod-field.search-field{grid-column:span 2}.cc-prod-filter-actions{align-self:end}}
     @media(max-width:767px){.cc-products{padding:13px;border-radius:16px}.cc-prod-stats{grid-template-columns:1fr}.cc-prod-filter{padding:13px}.cc-prod-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-prod-field.search-field{grid-column:1/-1}.cc-prod-filter-actions{grid-column:1/-1}.cc-prod-filter-actions>*{flex:1}.cc-prod-pagination{align-items:flex-start}}
     @media(max-width:420px){.cc-prod-filter-grid{grid-template-columns:1fr}.cc-prod-field.search-field{grid-column:auto}.cc-prod-filter-actions{grid-column:auto}}
+
+    /* Responsive one-record-per-card catalogue */
+    .cc-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:17px}
+    .cc-product-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e2ebe4;border-radius:19px;background:#fff;box-shadow:0 8px 23px #204b3010;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .cc-product-card:hover{transform:translateY(-3px);border-color:#c7dfcd;box-shadow:0 15px 32px #204b3019}
+    .cc-product-card-media{position:relative;display:flex;align-items:center;justify-content:center;height:150px;margin:10px 10px 0;overflow:hidden;border:1px solid #edf0e5;border-radius:14px;background:linear-gradient(145deg,#fbfaf0,#f3f5e9);color:#8aa18e}
+    .cc-product-card-media img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+    .cc-product-card:hover .cc-product-card-media img{transform:scale(1.035)}
+    .cc-product-card-media .cc-product-placeholder{display:grid;place-items:center;width:66px;height:66px;border-radius:22px;background:#e7f1e7;color:#4d8962;font-size:30px}
+    .cc-product-card-id{position:absolute;top:9px;left:9px;padding:5px 8px;border:1px solid #fff9;border-radius:999px;background:#fffE;color:#5d7064;font-size:9px;font-weight:850;backdrop-filter:blur(8px)}
+    .cc-product-card-status{position:absolute;top:9px;right:9px}
+    .cc-product-card-body{display:flex;flex:1;flex-direction:column;gap:9px;padding:13px 14px 14px}
+    .cc-product-card-title{margin:0;color:#203b2b;font-size:14px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+    .cc-product-card-description{display:-webkit-box;min-height:32px;margin:0;color:#7b8980;font-size:10px;line-height:1.55;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .cc-product-card-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .cc-product-card-tag{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px;border:1px solid #e5eee7;border-radius:999px;background:#f7faf7;color:#55705f;font-size:9px;font-weight:800;overflow-wrap:anywhere}
+    .cc-product-card-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid #edf2ed}
+    .cc-product-card-price-label{color:#8a968e;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    .cc-product-card-price{color:#174f36;font-size:21px;font-weight:900;letter-spacing:-.045em;line-height:1.1;white-space:nowrap}
+    .cc-product-card-stock{color:#617468;font-size:10px;font-weight:800;text-align:right}
+    .cc-product-card-footer{display:flex;gap:8px;padding:0 14px 14px}.cc-product-card-footer form{flex:0 0 40px;margin:0}.cc-product-card-footer form button{width:100%;height:36px;padding:0}
+    .cc-product-card-edit,.cc-product-card-delete{min-height:36px;display:inline-flex;flex:1;align-items:center;justify-content:center;gap:6px;border:1px solid #e3ebe5;border-radius:11px;background:#fff;color:#345b42;text-decoration:none;font-size:10px;font-weight:850;cursor:pointer}
+    .cc-product-card-edit{border-color:#176b4b;background:#176b4b;color:#fff}
+    .cc-product-card-edit:hover{background:#104d38;border-color:#104d38;color:#fff}
+    .cc-product-card-delete{flex:0 0 40px;color:#a94f4b}
+    .cc-product-card-delete:hover{border-color:#f0caca;background:#fff3f2;color:#a53c3c}
+    .cc-prod-grid-empty{grid-column:1/-1;padding:52px 20px;text-align:center;color:#829087}
+    @media(max-width:1399px){.cc-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:1050px){.cc-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.cc-product-grid{grid-template-columns:1fr;padding:12px}.cc-product-card-media{height:185px}}
+
+
+
+/* Consolidated card bundle: Product page dark theme */
+html[data-cc-theme="dark"] .cc-products {
+    --cc-ink:#e6efe9; --cc-muted:#a3b5aa; --cc-line:#31483a; --cc-green-border:#344d3d;
+    background:linear-gradient(180deg,#192b21 0,#121d17 280px,#121d17 100%);
+    color:#e6efe9;
+}
+html[data-cc-theme="dark"] .cc-products .cc-prod-title,
+html[data-cc-theme="dark"] .cc-products .cc-prod-table-title,
+html[data-cc-theme="dark"] .cc-products .cc-product-card-title,
+html[data-cc-theme="dark"] .cc-products .cc-prod-name {color:#e4f0e8;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-kicker,
+html[data-cc-theme="dark"] .cc-products .cc-prod-subtitle,
+html[data-cc-theme="dark"] .cc-products .cc-prod-meta,
+html[data-cc-theme="dark"] .cc-products .cc-product-card-description,
+html[data-cc-theme="dark"] .cc-products .cc-prod-table-meta {color:#9cafA3;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-stat,
+html[data-cc-theme="dark"] .cc-products .cc-prod-table-card,
+html[data-cc-theme="dark"] .cc-products .cc-product-card {background:#19271f;border-color:#34483b;box-shadow:0 8px 24px #0004;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-filter {background:linear-gradient(120deg,#20372a,#1a2c21);border-color:#3b5945;box-shadow:none;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-filter-title,
+html[data-cc-theme="dark"] .cc-products .cc-prod-field label {color:#c1d7c8;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-filter-hint {color:#9bb4a3;}
+html[data-cc-theme="dark"] .cc-products .form-control,
+html[data-cc-theme="dark"] .cc-products .form-select {background:#111b16;color:#e1ece5;border-color:#3a5042;}
+html[data-cc-theme="dark"] .cc-products .form-control::placeholder {color:#82958a;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-reset,
+html[data-cc-theme="dark"] .cc-products .cc-prod-icon-btn {background:#223329;color:#c3d9ca;border-color:#3a5042;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-table-head {background:#1d3025;border-color:#34483b;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-table thead th {background:#24392c;color:#b7d0bf;border-color:#3a5042;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-table tbody td {color:#d5e2d9;border-color:#2b4033;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-table tbody tr:hover {background:#203329;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-thumb,
+html[data-cc-theme="dark"] .cc-products .cc-product-card-media {background:#22352a;border-color:#3b5042;color:#a9c8b2;}
+html[data-cc-theme="dark"] .cc-products .cc-product-card-tag,
+html[data-cc-theme="dark"] .cc-products .cc-prod-qty {background:#24392c;border-color:#3a5042;color:#c1d9c8;}
+html[data-cc-theme="dark"] .cc-products .cc-product-card-price-row {border-color:#34483b;}
+html[data-cc-theme="dark"] .cc-products .cc-product-card-price,
+html[data-cc-theme="dark"] .cc-products .cc-prod-price {color:#83d3a2;}
+html[data-cc-theme="dark"] .cc-products .cc-product-card-stock {color:#b4c8bb;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-pagination {background:#17251d;border-color:#34483b;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-pagination .page-link {background:#203329;color:#c9dbce;border-color:#3a5042;}
+html[data-cc-theme="dark"] .cc-products .cc-prod-empty,
+html[data-cc-theme="dark"] .cc-products .cc-prod-grid-empty {color:#9eb2a5;}
+
 </style>
 
 <div class="cc-products">
@@ -132,31 +209,67 @@
     <section class="cc-prod-table-card">
         <div class="cc-prod-table-head">
             <div><h2 class="cc-prod-table-title">Product catalogue</h2><div class="cc-prod-table-meta">Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of {{ $products->total() }} products</div></div>
-            <span class="badge rounded-pill text-bg-light border"><i class="bi bi-shield-check text-success me-1"></i>Catalogue records</span>
+            <span class="badge rounded-pill text-bg-light border"><i class="bi bi-grid-3x3-gap-fill text-success me-1"></i>Card view · {{ $products->count() }} shown</span>
         </div>
-        <div class="cc-prod-table-wrap">
-            <table class="cc-prod-table">
-                <thead><tr><th style="width:65px">ID</th><th style="width:70px">Image</th><th>Product</th><th>Category</th><th>Supplier</th><th>Price</th><th>Quantity</th><th>Type</th><th>Status</th><th class="text-end" style="width:100px">Actions</th></tr></thead>
-                <tbody>
-                @forelse($products as $row)
-                    @php($trackedStock = $row->isStockTracked())
-                    <tr>
-                        <td class="text-muted fw-semibold">#{{ $row->product_id }}</td>
-                        <td><span class="cc-prod-thumb">@if($row->image)<img src="{{ asset('images/' . $row->image) }}" alt="{{ $row->product_name }}">@else<i class="bi bi-cup-hot"></i>@endif</span></td>
-                        <td><div class="cc-prod-name">{{ $row->product_name }}</div><div class="cc-prod-meta">Product ID {{ $row->product_id }}</div></td>
-                        <td>{{ $row->category?->category_name ?? 'Uncategorised' }}</td>
-                        <td>{{ $row->supplier?->name ?? '—' }}</td>
-                        <td class="cc-prod-price">${{ $row->price !== null ? number_format((float)$row->price, 2) : '—' }}</td>
-                        <td>@if($trackedStock)<span class="cc-prod-qty"><i class="bi bi-box-seam"></i>{{ number_format((int)($row->qty ?? 0)) }}</span>@else<span class="text-muted">Not tracked</span>@endif</td>
-                        <td><span class="cc-prod-type {{ $trackedStock ? 'stock' : 'nonstock' }}">{{ $trackedStock ? 'Stock' : 'Non-stock' }}</span></td>
-                        <td>@if(strtolower((string)($row->status ?? '')) === 'active')<span class="cc-prod-status active"><i class="bi bi-check-circle-fill me-1"></i>Active</span>@else<span class="cc-prod-status inactive"><i class="bi bi-pause-circle-fill me-1"></i>{{ $row->status ?: 'Inactive' }}</span>@endif</td>
-                        <td><div class="cc-prod-actions-cell"><a href="{{ route('products.edit', $row->product_id) }}" class="cc-prod-icon-btn" title="Edit product" aria-label="Edit {{ $row->product_name }}"><i class="bi bi-pencil-square"></i></a><form action="{{ route('products.destroy', $row->product_id) }}" method="POST" class="d-inline delete-form">@csrf @method('DELETE')<button type="button" class="cc-prod-icon-btn danger btn-delete" title="Delete product" aria-label="Delete {{ $row->product_name }}"><i class="bi bi-trash3"></i></button></form></div></td>
-                    </tr>
-                @empty
-                    <tr><td colspan="10"><div class="cc-prod-empty"><i class="bi bi-box-seam d-block mb-2"></i><div class="fw-bold text-dark">No products found</div><div class="small">Try changing the filters or add a product to your catalogue.</div><a href="{{ route('products.create') }}" class="cc-prod-add mt-3"><i class="bi bi-plus-lg"></i>Add product</a></div></td></tr>
-                @endforelse
-                </tbody>
-            </table>
+        <div class="cc-product-grid">
+            @forelse($products as $row)
+                @php($trackedStock = $row->isStockTracked())
+                <article class="cc-product-card">
+                    <div class="cc-product-card-media">
+                        @if($row->image && file_exists(public_path('images/'.$row->image)))
+                            <img src="{{ asset('images/'.$row->image) }}" alt="{{ $row->product_name }}" loading="lazy">
+                        @else
+                            <span class="cc-product-placeholder"><i class="bi bi-cup-hot"></i></span>
+                        @endif
+                        <span class="cc-product-card-id">#{{ $row->product_id }}</span>
+                        <span class="cc-product-card-status">
+                            @if(strtolower((string)($row->status ?? '')) === 'active')
+                                <span class="cc-prod-status active"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+                            @else
+                                <span class="cc-prod-status inactive"><i class="bi bi-pause-circle-fill me-1"></i>{{ $row->status ?: 'Inactive' }}</span>
+                            @endif
+                        </span>
+                    </div>
+                    <div class="cc-product-card-body">
+                        <div>
+                            <h3 class="cc-product-card-title">{{ $row->product_name }}</h3>
+                            <div class="cc-prod-meta">{{ $row->category?->category_name ?? 'Uncategorised' }}</div>
+                        </div>
+                        <p class="cc-product-card-description">{{ $row->description ?: 'No product description added.' }}</p>
+                        <div class="cc-product-card-tags">
+                            <span class="cc-product-card-tag"><i class="bi bi-tag"></i>{{ $row->category?->category_name ?? 'Uncategorised' }}</span>
+                            <span class="cc-product-card-tag"><i class="bi bi-truck"></i>{{ $row->supplier?->name ?? 'No supplier' }}</span>
+                        </div>
+                        <div class="cc-product-card-price-row">
+                            <div><div class="cc-product-card-price-label">Selling price</div><div class="cc-product-card-price">{{ $row->price !== null ? '$'.number_format((float)$row->price, 2) : '—' }}</div></div>
+                            <div class="cc-product-card-stock">
+                                @if($trackedStock)
+                                    <span class="cc-prod-qty"><i class="bi bi-box-seam"></i>{{ number_format((int)($row->qty ?? 0)) }} in stock</span>
+                                @else
+                                    <span class="cc-prod-type nonstock">Non-stock</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="cc-product-card-tags">
+                            <span class="cc-prod-type {{ $trackedStock ? 'stock' : 'nonstock' }}">{{ $trackedStock ? 'Stock-tracked' : 'Non-stock' }}</span>
+                        </div>
+                    </div>
+                    <footer class="cc-product-card-footer">
+                        <a href="{{ route('products.edit', $row->product_id) }}" class="cc-product-card-edit"><i class="bi bi-pencil-square"></i> Edit product</a>
+                        <form action="{{ route('products.destroy', $row->product_id) }}" method="POST" class="delete-form">
+                            @csrf @method('DELETE')
+                            <button type="button" class="cc-product-card-delete btn-delete" title="Delete product" aria-label="Delete {{ $row->product_name }}"><i class="bi bi-trash3"></i></button>
+                        </form>
+                    </footer>
+                </article>
+            @empty
+                <div class="cc-prod-grid-empty">
+                    <i class="bi bi-box-seam d-block mb-2" style="font-size:32px;color:#8ab99a"></i>
+                    <div class="fw-bold text-dark">No products found</div>
+                    <div class="small">Try changing the filters or add a product to your catalogue.</div>
+                    <a href="{{ route('products.create') }}" class="cc-prod-add mt-3"><i class="bi bi-plus-lg"></i>Add product</a>
+                </div>
+            @endforelse
         </div>
         <div class="cc-prod-pagination"><span class="small text-muted">Page {{ $products->currentPage() }} of {{ max(1, $products->lastPage()) }}</span>{{ $products->links('pagination::simple-bootstrap-5') }}</div>
     </section>

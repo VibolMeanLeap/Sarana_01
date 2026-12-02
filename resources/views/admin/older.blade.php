@@ -1356,6 +1356,783 @@
             }
 
         }
+
+        /* -----------------------------------------------------------------
+           Order cards: compact, responsive, and theme-aware.
+           The shared date filter and all existing order actions stay intact.
+        ------------------------------------------------------------------ */
+        .orders-page {
+            --orders-surface: #ffffff;
+            --orders-surface-soft: #f7faf8;
+            --orders-ink: #24372c;
+            --orders-muted: #78877e;
+            --orders-line: #e5ece7;
+            --orders-accent: #176b4b;
+        }
+
+        .orders-card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            padding: 0 18px 18px;
+        }
+
+        .order-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--orders-line);
+            border-radius: 18px;
+            background: var(--orders-surface);
+            color: var(--orders-ink);
+            box-shadow: 0 8px 24px rgba(25, 65, 42, .055);
+            transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+
+        .order-card:hover {
+            border-color: color-mix(in srgb, var(--orders-accent) 32%, var(--orders-line));
+            box-shadow: 0 13px 30px rgba(25, 65, 42, .09);
+            transform: translateY(-2px);
+        }
+
+        .order-card-summary {
+            padding: 16px 17px 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .order-card-summary:focus-visible {
+            box-shadow: inset 0 0 0 2px #64a77f;
+        }
+
+        .order-card-head,
+        .order-card-state,
+        .order-card-customer-row,
+        .order-card-context,
+        .order-card-actions,
+        .order-card-action-buttons {
+            display: flex;
+            align-items: center;
+        }
+
+        .order-card-head {
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .order-card-reference {
+            display: grid;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .order-card-reference-label {
+            color: var(--orders-muted);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: .12em;
+        }
+
+        .order-card-reference strong {
+            color: var(--orders-accent);
+            font: 900 21px/1.1 'Manrope', sans-serif;
+            letter-spacing: -.045em;
+        }
+
+        .order-card-date {
+            color: var(--orders-muted);
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        .order-card-state {
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .order-card-customer-row {
+            gap: 10px;
+            min-width: 0;
+            margin-top: 16px;
+            padding: 12px 0;
+            border-top: 1px solid var(--orders-line);
+            border-bottom: 1px solid var(--orders-line);
+        }
+
+        .order-card-avatar {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+            display: grid;
+            place-items: center;
+            border: 1px solid color-mix(in srgb, var(--orders-accent) 15%, var(--orders-line));
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--orders-accent) 9%, var(--orders-surface));
+            color: var(--orders-accent);
+            font-size: 16px;
+        }
+
+        .order-card-customer-copy {
+            display: grid;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-card-customer-copy strong {
+            overflow: hidden;
+            color: var(--orders-ink);
+            font-size: 12px;
+            font-weight: 850;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .order-card-customer-copy span {
+            overflow: hidden;
+            color: var(--orders-muted);
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .order-card-expand-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex: 0 0 auto;
+            color: var(--orders-muted);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .order-card-expand-label i {
+            transition: transform .18s ease;
+        }
+
+        .order-card-summary[aria-expanded="true"] .order-card-expand-label i {
+            transform: rotate(180deg);
+        }
+
+        .order-card-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .order-card-metric {
+            min-width: 0;
+            padding: 10px 11px;
+            border: 1px solid var(--orders-line);
+            border-radius: 12px;
+            background: var(--orders-surface-soft);
+        }
+
+        .order-card-metric span {
+            display: block;
+            color: var(--orders-muted);
+            font-size: 9px;
+            font-weight: 850;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .order-card-metric strong {
+            display: block;
+            overflow: hidden;
+            margin-top: 5px;
+            color: var(--orders-ink);
+            font: 850 16px/1.1 'Manrope', sans-serif;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .order-card-metric.discount strong { color: #c25a51; }
+        .order-card-metric.final {
+            border-color: color-mix(in srgb, var(--orders-accent) 24%, var(--orders-line));
+            background: color-mix(in srgb, var(--orders-accent) 7%, var(--orders-surface));
+        }
+        .order-card-metric.final strong { color: var(--orders-accent); }
+
+        .order-card-context {
+            flex-wrap: wrap;
+            gap: 7px 12px;
+            margin-top: 12px;
+            color: var(--orders-muted);
+            font-size: 10px;
+            font-weight: 650;
+        }
+
+        .order-card-context > span { min-width: 0; }
+
+        .order-source-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border: 1px solid var(--orders-line);
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 850;
+        }
+
+        .order-source-chip.website {
+            border-color: #c7dafa;
+            background: #edf4ff;
+            color: #315f9d;
+        }
+
+        .order-source-chip.pos {
+            border-color: #c9e5d2;
+            background: #edf8f0;
+            color: #27734a;
+        }
+
+        .order-card-actions {
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 11px 16px;
+            border-top: 1px solid var(--orders-line);
+            background: var(--orders-surface-soft);
+        }
+
+        .order-card-review-state { min-width: 0; }
+        .order-no-review {
+            border: 1px solid var(--orders-line);
+            background: var(--orders-surface) !important;
+            color: var(--orders-muted) !important;
+        }
+        .order-correction-count {
+            color: var(--orders-accent);
+            font-size: 10px;
+            font-weight: 850;
+        }
+
+        .order-card-action-buttons {
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .order-card-action-buttons .btn {
+            min-height: 32px;
+            border-radius: 9px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .order-details-button {
+            background: var(--orders-surface);
+        }
+
+        .order-card-details {
+            padding: 0 12px 12px;
+            border-top: 1px solid var(--orders-line);
+            background: var(--orders-surface-soft);
+        }
+
+        .order-card-details .order-items-panel {
+            margin: 12px 0 0;
+            padding: 14px;
+            border-color: var(--orders-line);
+            background: var(--orders-surface);
+        }
+
+        .order-details-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .order-details-heading > div:first-child { display: grid; gap: 3px; }
+        .order-details-heading strong { color: var(--orders-ink); font-size: 12px; font-weight: 900; }
+        .order-details-heading span { color: var(--orders-muted); font-size: 10px; }
+        .order-details-totals { display: flex; flex-wrap: wrap; gap: 7px 14px; }
+        .order-details-totals span { color: var(--orders-muted); font-size: 10px; }
+        .order-details-totals strong { color: var(--orders-ink); margin-left: 3px; }
+
+        .order-card-details .order-line-table { color: var(--orders-ink); }
+        .order-card-details .order-line-table thead th {
+            background: var(--orders-surface-soft);
+            color: var(--orders-muted);
+            border-color: var(--orders-line);
+            font-size: 9px;
+            white-space: nowrap;
+        }
+        .order-card-details .order-line-table tbody td {
+            border-color: var(--orders-line);
+            color: var(--orders-ink);
+            font-size: 10px;
+        }
+
+        .order-review-history {
+            padding: 12px;
+            border: 1px solid var(--orders-line);
+            border-radius: 12px;
+            background: var(--orders-surface-soft);
+            color: var(--orders-ink);
+        }
+        .order-review-event {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 0;
+        }
+        .order-review-event.has-divider { border-bottom: 1px solid var(--orders-line); }
+
+        .orders-filter-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px 18px 0;
+        }
+        .orders-filter-summary-label { color: var(--orders-muted); font-size: 10px; font-weight: 800; }
+        .orders-filter-summary-values { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+        .orders-filter-summary-values span {
+            padding: 6px 9px;
+            border: 1px solid var(--orders-line);
+            border-radius: 9px;
+            background: var(--orders-surface-soft);
+            color: var(--orders-muted);
+            font-size: 10px;
+        }
+        .orders-filter-summary-values strong { color: var(--orders-ink); margin-left: 3px; }
+
+        .orders-empty-state {
+            grid-column: 1 / -1;
+            display: grid;
+            justify-items: center;
+            gap: 7px;
+            padding: 54px 18px;
+            border: 1px dashed var(--orders-line);
+            border-radius: 16px;
+            background: var(--orders-surface-soft);
+            color: var(--orders-muted);
+            text-align: center;
+        }
+        .orders-empty-state > span { color: var(--orders-accent); font-size: 30px; }
+        .orders-empty-state strong { color: var(--orders-ink); font-size: 13px; }
+        .orders-empty-state p { margin: 0; font-size: 11px; }
+
+        html[data-cc-theme="dark"] .orders-page {
+            --orders-surface: var(--cc-theme-surface, #171e1a);
+            --orders-surface-soft: var(--cc-theme-surface-muted, #202923);
+            --orders-ink: var(--cc-theme-text, #e7eee9);
+            --orders-muted: var(--cc-theme-muted, #a4b1a8);
+            --orders-line: var(--cc-theme-border, #34443a);
+            --orders-accent: #75c99a;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .orders-panel,
+        html[data-cc-theme="dark"] .orders-page .order-card,
+        html[data-cc-theme="dark"] .orders-page .order-card-details .order-items-panel {
+            background: var(--orders-surface) !important;
+            border-color: var(--orders-line) !important;
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .orders-panel-title,
+        html[data-cc-theme="dark"] .orders-page .orders-stat-label,
+        html[data-cc-theme="dark"] .orders-page .orders-stat-value,
+        html[data-cc-theme="dark"] .orders-page .order-card-customer-copy strong,
+        html[data-cc-theme="dark"] .orders-page .order-card-metric.final strong,
+        html[data-cc-theme="dark"] .orders-page .order-details-totals strong {
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .orders-stat.pending .orders-stat-value { color: #e6bd75 !important; }
+        html[data-cc-theme="dark"] .orders-page .orders-stat.completed .orders-stat-value { color: #80d5a2 !important; }
+        html[data-cc-theme="dark"] .orders-page .orders-stat.revenue .orders-stat-value { color: #a7b8ff !important; }
+        html[data-cc-theme="dark"] .orders-page .orders-live-indicator { color: var(--orders-muted) !important; }
+
+        html[data-cc-theme="dark"] .orders-page .order-card-actions,
+        html[data-cc-theme="dark"] .orders-page .order-card-details,
+        html[data-cc-theme="dark"] .orders-page .order-card-metric,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-summary-values span,
+        html[data-cc-theme="dark"] .orders-page .orders-empty-state,
+        html[data-cc-theme="dark"] .orders-page .order-review-history {
+            background: var(--orders-surface-soft) !important;
+            border-color: var(--orders-line) !important;
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .order-card-reference strong,
+        html[data-cc-theme="dark"] .orders-page .order-card-customer-copy strong,
+        html[data-cc-theme="dark"] .orders-page .order-card-metric strong,
+        html[data-cc-theme="dark"] .orders-page .order-details-heading strong,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-summary-values strong,
+        html[data-cc-theme="dark"] .orders-page .orders-empty-state strong {
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .admin-date-filter-panel,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-panel {
+            border-color: var(--orders-line) !important;
+            background: var(--orders-surface-soft) !important;
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .admin-date-filter-title,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-title,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-field label {
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .admin-date-filter-hint,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-heading .text-muted {
+            color: var(--orders-muted) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .admin-date-preset,
+        html[data-cc-theme="dark"] .orders-page .admin-date-field input,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-panel .form-control,
+        html[data-cc-theme="dark"] .orders-page .orders-filter-panel .form-select {
+            border-color: var(--orders-line) !important;
+            background: var(--orders-surface) !important;
+            color: var(--orders-ink) !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .admin-date-preset.is-active {
+            background: #176b4b !important;
+            border-color: #176b4b !important;
+            color: #fff !important;
+        }
+
+        html[data-cc-theme="dark"] .orders-page .order-card-details .order-line-table thead th,
+        html[data-cc-theme="dark"] .orders-page .order-card-details .order-line-table tbody td {
+            background: var(--orders-surface-soft) !important;
+            border-color: var(--orders-line) !important;
+            color: var(--orders-ink) !important;
+        }
+
+        @media(max-width:1100px) {
+            .orders-card-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width:700px) {
+            .orders-card-grid { padding: 0 12px 12px; gap: 12px; }
+            .order-card-summary { padding: 14px; }
+            .order-card-actions { padding: 10px 12px; }
+            .order-card-action-buttons { width: 100%; justify-content: flex-start; }
+            .order-card-metric { padding: 9px 8px; }
+            .order-card-metric strong { font-size: 14px; }
+            .orders-filter-summary { padding: 10px 12px 0; }
+            .orders-filter-summary-values { width: 100%; }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .order-card, .order-card-expand-label i { transition: none !important; }
+        }
+
+        /* Aura Order Cards — richer surfaces, stronger hierarchy, quieter borders. */
+        .orders-page .order-card {
+            --order-status-accent: #4d9b70;
+            position: relative;
+            isolation: isolate;
+            border: 1px solid color-mix(in srgb, var(--orders-accent) 18%, var(--orders-line));
+            border-radius: 23px;
+            background:
+                radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--order-status-accent) 10%, transparent) 0, transparent 42%),
+                linear-gradient(145deg, var(--orders-surface) 0%, color-mix(in srgb, var(--orders-surface) 95%, var(--orders-accent)) 100%);
+            box-shadow: 0 14px 34px rgba(22, 55, 37, .075), 0 2px 7px rgba(22, 55, 37, .035);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+        .orders-page .order-card::before {
+            content: "";
+            position: absolute;
+            z-index: 0;
+            inset: 17px auto 17px 0;
+            width: 4px;
+            border-radius: 0 6px 6px 0;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--order-status-accent) 65%, white), var(--order-status-accent));
+            box-shadow: 0 0 18px color-mix(in srgb, var(--order-status-accent) 28%, transparent);
+            pointer-events: none;
+        }
+        .orders-page .order-card[data-order-status="pending"] { --order-status-accent: #d49a3b; }
+        .orders-page .order-card[data-order-status="confirmed"] { --order-status-accent: #4c91c7; }
+        .orders-page .order-card[data-order-status="preparing"] { --order-status-accent: #b27acb; }
+        .orders-page .order-card[data-order-status="ready"] { --order-status-accent: #279eaa; }
+        .orders-page .order-card[data-order-status="out_for_delivery"] { --order-status-accent: #568bd4; }
+        .orders-page .order-card[data-order-status="completed"] { --order-status-accent: #4caa76; }
+        .orders-page .order-card[data-order-status="cancelled"] { --order-status-accent: #ce6863; }
+        .orders-page .order-card:hover {
+            border-color: color-mix(in srgb, var(--order-status-accent) 48%, var(--orders-line));
+            box-shadow: 0 20px 42px rgba(22, 55, 37, .12), 0 4px 12px rgba(22, 55, 37, .045);
+            transform: translateY(-3px);
+        }
+        .orders-page .order-card-summary,
+        .orders-page .order-card-actions {
+            position: relative;
+            z-index: 1;
+        }
+        .orders-page .order-card-summary { padding: 19px 19px 16px 21px; }
+        .orders-page .order-card-reference-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--orders-muted);
+            font-size: 9px;
+            letter-spacing: .15em;
+        }
+        .orders-page .order-card-reference strong {
+            color: var(--orders-ink);
+            font-size: 25px;
+            letter-spacing: -.055em;
+        }
+        .orders-page .order-card-state { gap: 7px; }
+        .orders-page .order-card-state .status-pill {
+            min-height: 25px;
+            padding: 5px 9px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: .045em;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.24);
+        }
+        .orders-page .order-card-state .status-pill.pending { background: #fff4de; border-color: #f0dfb8; color: #956617; }
+        .orders-page .order-card-state .status-pill.confirmed { background: #eaf3ff; border-color: #d5e5f8; color: #356caa; }
+        .orders-page .order-card-state .status-pill.preparing { background: #f5edfa; border-color: #e8d9f1; color: #8955a2; }
+        .orders-page .order-card-state .status-pill.ready { background: #e6f7f7; border-color: #cceaea; color: #147b83; }
+        .orders-page .order-card-state .status-pill.out_for_delivery { background: #eaf1ff; border-color: #d5e1fa; color: #456fb2; }
+        .orders-page .order-card-state .status-pill.completed,
+        .orders-page .order-card-state .status-pill.paid { background: #e7f6ec; border-color: #ccebd6; color: #267a4a; }
+        .orders-page .order-card-state .status-pill.cancelled { background: #fff0ef; border-color: #f1d5d2; color: #a84943; }
+        .orders-page .order-card-state .status-pill.unpaid { background: #fff4de; border-color: #f0dfb8; color: #956617; }
+        .orders-page .order-card-customer-row {
+            margin-top: 17px;
+            padding: 11px 12px;
+            border: 1px solid color-mix(in srgb, var(--order-status-accent) 16%, var(--orders-line));
+            border-radius: 15px;
+            background: color-mix(in srgb, var(--orders-surface-soft) 78%, transparent);
+        }
+        .orders-page .order-card-avatar {
+            width: 40px;
+            height: 40px;
+            flex-basis: 40px;
+            border: 1px solid color-mix(in srgb, var(--order-status-accent) 25%, var(--orders-line));
+            border-radius: 14px;
+            background: linear-gradient(145deg, color-mix(in srgb, var(--order-status-accent) 18%, var(--orders-surface)), color-mix(in srgb, var(--order-status-accent) 7%, var(--orders-surface-soft)));
+            color: var(--order-status-accent);
+            font-size: 18px;
+        }
+        .orders-page .order-card-customer-copy strong { font-size: 13px; font-weight: 900; }
+        .orders-page .order-card-customer-copy span { font-size: 10px; }
+        .orders-page .order-card-expand-label {
+            padding: 6px 9px;
+            border: 1px solid var(--orders-line);
+            border-radius: 999px;
+            background: var(--orders-surface);
+            color: var(--orders-accent);
+            font-size: 9px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+        .orders-page .order-card-expand-label i { font-size: 11px; }
+        .orders-page .order-card-summary[aria-expanded="true"] .order-card-expand-label i { transform: rotate(180deg); }
+        .orders-page .order-card-metrics { gap: 9px; margin-top: 13px; }
+        .orders-page .order-card-metric {
+            padding: 11px 12px;
+            border: 1px solid var(--orders-line);
+            border-radius: 14px;
+            background: linear-gradient(145deg, var(--orders-surface-soft), color-mix(in srgb, var(--orders-surface-soft) 78%, var(--orders-accent)));
+        }
+        .orders-page .order-card-metric span { font-size: 8px; letter-spacing: .09em; }
+        .orders-page .order-card-metric strong { margin-top: 6px; font-size: 17px; }
+        .orders-page .order-card-metric.discount { background: linear-gradient(145deg, #fff7f5, #fffdfc); border-color: #f3e3df; }
+        .orders-page .order-card-metric.discount strong { color: #bd5d53; }
+        .orders-page .order-card-metric.final {
+            border-color: color-mix(in srgb, var(--order-status-accent) 35%, var(--orders-line));
+            background: linear-gradient(145deg, color-mix(in srgb, var(--order-status-accent) 12%, var(--orders-surface)), color-mix(in srgb, var(--order-status-accent) 5%, var(--orders-surface-soft)));
+        }
+        .orders-page .order-card-metric.final strong { color: var(--order-status-accent); font-size: 19px; }
+        .orders-page .order-card-context { gap: 8px; margin-top: 13px; }
+        .orders-page .order-card-context > span:not(.order-source-chip) {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 8px;
+            border: 1px solid var(--orders-line);
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--orders-surface-soft) 78%, transparent);
+            font-size: 9px;
+        }
+        .orders-page .order-source-chip { padding: 5px 9px; }
+        .orders-page .order-card-actions {
+            gap: 9px;
+            padding: 12px 16px 13px 21px;
+            border-top: 1px solid color-mix(in srgb, var(--orders-line) 70%, transparent);
+            background: linear-gradient(100deg, var(--orders-surface-soft), color-mix(in srgb, var(--order-status-accent) 5%, var(--orders-surface-soft)));
+        }
+        .orders-page .order-card-action-buttons .btn {
+            min-height: 34px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 850;
+            box-shadow: 0 2px 5px rgba(12, 35, 22, .045);
+        }
+        .orders-page .order-details-button {
+            border: 1px solid color-mix(in srgb, var(--orders-accent) 30%, var(--orders-line));
+            background: var(--orders-surface);
+            color: var(--orders-accent);
+        }
+        .orders-page .order-details-button:hover { background: var(--orders-accent); color: #fff; }
+
+        /* Order details open in a focused native modal instead of expanding the card. */
+        .orders-page dialog.order-details-dialog {
+            position: fixed;
+            inset: 0;
+            width: min(1080px, calc(100vw - 38px));
+            max-width: none;
+            max-height: calc(100dvh - 38px);
+            margin: auto;
+            padding: 0;
+            overflow: visible;
+            border: 0;
+            border-radius: 24px;
+            background: transparent;
+            color: var(--orders-ink);
+        }
+        .orders-page dialog.order-details-dialog::backdrop {
+            background: rgba(8, 16, 11, .68);
+            -webkit-backdrop-filter: blur(7px);
+            backdrop-filter: blur(7px);
+        }
+        .order-details-modal-shell {
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100dvh - 38px);
+            overflow: hidden;
+            border: 1px solid var(--orders-line);
+            border-radius: 24px;
+            background: var(--orders-surface);
+            color: var(--orders-ink);
+            box-shadow: 0 32px 100px rgba(0, 0, 0, .30);
+            animation: orderDetailsEnter .2s ease-out both;
+        }
+        @keyframes orderDetailsEnter {
+            from { opacity: 0; transform: translateY(12px) scale(.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .order-details-modal-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 19px 22px 16px;
+            border-bottom: 1px solid var(--orders-line);
+            background: linear-gradient(115deg, color-mix(in srgb, var(--orders-accent) 11%, var(--orders-surface)), var(--orders-surface));
+        }
+        .order-details-modal-heading { display: grid; gap: 4px; min-width: 0; }
+        .order-details-eyebrow { color: var(--orders-accent); font-size: 9px; font-weight: 950; letter-spacing: .16em; }
+        .order-details-modal-heading h2 { margin: 0; color: var(--orders-ink); font: 900 23px/1.1 'Manrope', sans-serif; letter-spacing: -.045em; }
+        .order-details-modal-heading p { margin: 2px 0 0; color: var(--orders-muted); font-size: 10px; font-weight: 650; }
+        .order-details-modal-heading p span { padding: 0 4px; }
+        .order-details-close {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            flex: 0 0 38px;
+            place-items: center;
+            border: 1px solid var(--orders-line);
+            border-radius: 12px;
+            background: var(--orders-surface);
+            color: var(--orders-muted);
+            font-size: 14px;
+            transition: background .16s ease, color .16s ease, border-color .16s ease;
+        }
+        .order-details-close:hover { border-color: var(--orders-accent); background: var(--orders-accent); color: #fff; }
+        .order-details-modal-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--orders-line);
+            background: var(--orders-surface-soft);
+        }
+        .order-details-total-tile { display: grid; gap: 4px; min-width: 0; padding: 10px 12px; border: 1px solid var(--orders-line); border-radius: 13px; background: var(--orders-surface); }
+        .order-details-total-tile span { color: var(--orders-muted); font-size: 9px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+        .order-details-total-tile strong { color: var(--orders-ink); font: 900 17px/1.1 'Manrope', sans-serif; }
+        .order-details-total-tile.discount strong { color: #c25a51; }
+        .order-details-total-tile.final { border-color: color-mix(in srgb, var(--orders-accent) 34%, var(--orders-line)); background: color-mix(in srgb, var(--orders-accent) 7%, var(--orders-surface)); }
+        .order-details-total-tile.final strong { color: var(--orders-accent); }
+        .order-details-modal-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 17px 20px 22px; }
+        .order-details-modal-body .order-items-panel { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .order-details-modal-body .order-line-table { color: var(--orders-ink); }
+        .order-details-modal-body .order-line-table thead th { padding: 11px 10px; background: var(--orders-surface-soft); color: var(--orders-muted); border-color: var(--orders-line); font-size: 9px; font-weight: 900; white-space: nowrap; }
+        .order-details-modal-body .order-line-table tbody td { padding: 10px; border-color: var(--orders-line); color: var(--orders-ink); font-size: 10px; }
+        .order-details-modal-body .table-responsive { overflow: auto; border: 1px solid var(--orders-line); border-radius: 14px; }
+        .order-details-dialog .order-review-history { margin-top: 15px; }
+        .order-details-dialog .order-review-history > .d-flex { color: var(--orders-ink); }
+        .order-details-dialog .order-review-event .small { overflow-wrap: anywhere; }
+        html[data-cc-theme="dark"] .orders-page .order-card {
+            background:
+                radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--order-status-accent) 13%, transparent) 0, transparent 44%),
+                linear-gradient(145deg, #19231d 0%, #1d2a22 100%) !important;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, .23), 0 2px 8px rgba(0, 0, 0, .16);
+        }
+        html[data-cc-theme="dark"] .orders-page .order-card:hover { box-shadow: 0 22px 46px rgba(0, 0, 0, .32); }
+        html[data-cc-theme="dark"] .orders-page .order-card-customer-row,
+        html[data-cc-theme="dark"] .orders-page .order-card-metric,
+        html[data-cc-theme="dark"] .orders-page .order-card-context > span:not(.order-source-chip),
+        html[data-cc-theme="dark"] .orders-page .order-card-expand-label,
+        html[data-cc-theme="dark"] .orders-page .order-details-close,
+        html[data-cc-theme="dark"] .order-details-total-tile {
+            border-color: var(--orders-line) !important;
+            background: #202d25 !important;
+            color: var(--orders-ink) !important;
+        }
+        html[data-cc-theme="dark"] .orders-page .order-card-metric.discount { background: #302321 !important; border-color: #4a302e !important; }
+        html[data-cc-theme="dark"] .orders-page .order-card-metric.discount strong { color: #ee9b90 !important; }
+        html[data-cc-theme="dark"] .orders-page .order-card-metric.final,
+        html[data-cc-theme="dark"] .order-details-total-tile.final { background: #20382b !important; border-color: #355b43 !important; }
+        html[data-cc-theme="dark"] .orders-page .order-card-actions,
+        html[data-cc-theme="dark"] .order-details-modal-summary { border-color: var(--orders-line); background: linear-gradient(100deg, #1d2922, #202e25); }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.pending { background: #3c3020; border-color: #5a4729; color: #f0c477; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.confirmed,
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.out_for_delivery { background: #20364c; border-color: #2e4f6d; color: #9cc9f3; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.preparing { background: #392b43; border-color: #554064; color: #d2a9e8; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.ready { background: #1d3b3d; border-color: #2b5b5e; color: #8bd6d9; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.completed,
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.paid { background: #203d2c; border-color: #315f42; color: #91d8aa; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.cancelled { background: #432727; border-color: #653636; color: #efa09a; }
+        html[data-cc-theme="dark"] .orders-page .order-card-state .status-pill.unpaid { background: #3c3020; border-color: #5a4729; color: #f0c477; }
+        html[data-cc-theme="dark"] .orders-page .order-details-button { background: #202d25; color: #9cdbb3; border-color: #3c6049; }
+        html[data-cc-theme="dark"] .orders-page .order-details-button:hover { background: #176b4b; color: #fff; }
+        html[data-cc-theme="dark"] .orders-page dialog.order-details-dialog { background: transparent !important; border-color: transparent !important; color: var(--orders-ink) !important; }
+        html[data-cc-theme="dark"] .orders-page dialog.order-details-dialog .order-details-modal-shell { background: var(--orders-surface); border-color: var(--orders-line); }
+        html[data-cc-theme="dark"] .orders-page .order-details-modal-top { background: linear-gradient(115deg, #20372a, #19231d); border-color: var(--orders-line); }
+        html[data-cc-theme="dark"] .orders-page .order-details-modal-body .order-line-table thead th,
+        html[data-cc-theme="dark"] .orders-page .order-details-modal-body .order-line-table tbody td { background: #1c2821; border-color: var(--orders-line); color: var(--orders-ink); }
+
+        @media(min-width:1550px) {
+            .orders-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media(max-width:700px) {
+            .orders-page dialog.order-details-dialog { width: calc(100vw - 14px); max-height: calc(100dvh - 14px); border-radius: 17px; }
+            .order-details-modal-shell { max-height: calc(100dvh - 14px); border-radius: 17px; }
+            .order-details-modal-top { padding: 14px 14px 12px; }
+            .order-details-modal-heading h2 { font-size: 19px; }
+            .order-details-modal-summary { gap: 6px; padding: 9px; }
+            .order-details-total-tile { padding: 8px; border-radius: 10px; }
+            .order-details-total-tile span { font-size: 8px; }
+            .order-details-total-tile strong { font-size: 13px; }
+            .order-details-modal-body { padding: 12px 10px 16px; }
+            .orders-page .order-card-summary { padding: 15px 13px 13px 16px; }
+            .orders-page .order-card-actions { padding: 10px 11px 11px 16px; }
+            .orders-page .order-card-metric { padding: 9px 8px; }
+            .orders-page .order-card-metric strong { font-size: 14px; }
+            .orders-page .order-card-metric.final strong { font-size: 16px; }
+        }
+
     </style>
 @endpush
 
@@ -1407,8 +2184,7 @@
             <div class="orders-panel-head">
                 <div>
                     <h1 class="orders-panel-title">Order list</h1>
-                    <div class="small text-muted mt-1">Search and review POS and website orders. Select any delivery order
-                        to manage its full journey here.
+                    <div class="small text-muted mt-1">Review POS and website orders as individual cards. Open any order to inspect items, review markers, and fulfilment controls.
                     </div>
                     <div class="orders-live-indicator mt-2" aria-live="polite"><span class="orders-live-dot"></span><span
                             id="ordersLiveStatus">Live updates active · checking automatically</span></div>
@@ -1492,7 +2268,7 @@
                                     <option value="desc" @selected(request('sort_dir', 'desc') === 'desc')>Descending</option>
                                     <option value="asc" @selected(request('sort_dir') === 'asc')>Ascending</option>
                                 </select></div>
-                            <div class="orders-filter-field"><label for="ordersPerPage">Rows per page</label><select
+                            <div class="orders-filter-field"><label for="ordersPerPage">Cards per page</label><select
                                     id="ordersPerPage" class="form-select per-page-select" name="per_page">
                                     <option value="10" @selected(($perPage ?? 10) === 10)>10 / page</option>
                                     <option value="25" @selected(($perPage ?? 10) === 25)>25 / page</option>
@@ -1511,45 +2287,19 @@
             <div class="px-3 px-md-4 py-3 d-flex justify-content-end">
                 @include('admin.partials.export-actions', ['exportType' => 'orders'])
             </div>
-            <div class="orders-table-wrap">
-                <table class="orders-table">
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Date</th>
-                            <th>Customer / phone</th>
-                            <th>Handled by</th>
-                            <th>Type / source</th>
-                            <th>Subtotal</th>
-                            <th>Discount</th>
-                            <th>Final</th>
-                            <th>Method</th>
-                            <th>Payment</th>
-                            <th>Status</th>
-                            <th>Correction / receipt</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ordersTableBody">
-                        @include('admin.partials.orders-table-body', [
-                            'orders' => $orders,
-                            'orderStatuses' => $orderStatuses,
-                        ])
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="5">FILTERED TOTALS <span class="text-muted fw-normal">(<span
-                                        data-filtered-order-count>{{ number_format($filteredOrderCount ?? 0) }}</span>
-                                    matching orders · all pages)</span></td>
-                            <td class="grand-total" data-filtered-order-subtotal>
-                                ${{ number_format((float) ($filteredSubtotalTotal ?? 0), 2) }}</td>
-                            <td class="grand-total" data-filtered-order-discount>
-                                ${{ number_format((float) ($filteredDiscountTotal ?? 0), 2) }}</td>
-                            <td class="grand-total" data-filtered-order-total>
-                                ${{ number_format((float) ($filteredFinalTotal ?? 0), 2) }}</td>
-                            <td colspan="4"></td>
-                        </tr>
-                    </tfoot>
-                </table>
+            <div class="orders-filter-summary">
+                <span class="orders-filter-summary-label"><i class="bi bi-list-check me-1"></i><span data-filtered-order-count>{{ number_format($filteredOrderCount ?? 0) }}</span> matching orders · all pages</span>
+                <div class="orders-filter-summary-values">
+                    <span>Subtotal <strong data-filtered-order-subtotal>${{ number_format((float) ($filteredSubtotalTotal ?? 0), 2) }}</strong></span>
+                    <span>Discount <strong data-filtered-order-discount>${{ number_format((float) ($filteredDiscountTotal ?? 0), 2) }}</strong></span>
+                    <span>Final total <strong data-filtered-order-total>${{ number_format((float) ($filteredFinalTotal ?? 0), 2) }}</strong></span>
+                </div>
+            </div>
+            <div class="orders-card-grid" id="ordersCardsContainer">
+                @include('admin.partials.orders-cards', [
+                    'orders' => $orders,
+                    'orderStatuses' => $orderStatuses,
+                ])
             </div>
             <div id="ordersPagination">
                 @include('admin.partials.orders-pagination', ['orders' => $orders])
@@ -1583,6 +2333,7 @@
                 if (!summaryRow) return;
 
                 summaryRow.dataset.currentOrderStatus = payload.order_status;
+                summaryRow.closest('[data-order-card]')?.setAttribute('data-order-status', payload.order_status || 'pending');
                 const orderBadge = summaryRow.querySelector('[data-order-status-label]');
                 if (orderBadge) {
                     orderBadge.className = 'status-pill compact ' + (payload.order_status || 'pending');
@@ -1617,21 +2368,73 @@
                 });
             };
 
-            const toggleOrderDetails = (row) => {
-                const orderId = row.dataset.orderRow;
-                const detail = document.getElementById(`order-items-${orderId}`);
-                if (!detail) return;
-                const opening = detail.classList.contains('d-none');
-                detail.classList.toggle('d-none', !opening);
-                row.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            // Keep the card grid mounted while either the order-details modal or its
+            // nested COD settlement dialog is open. The live poll refreshes after both close.
+            let deferredOrdersRefresh = false;
+            const hasOpenOrderDialog = () => Boolean(document.querySelector(
+                'dialog.order-details-dialog[open], dialog.cod-settlement-dialog[open]'));
+            const flushDeferredOrdersRefresh = () => {
+                if (!deferredOrdersRefresh || hasOpenOrderDialog()) return;
+                deferredOrdersRefresh = false;
+                window.setTimeout(() => {
+                    if (typeof refreshOrders === 'function') refreshOrders();
+                }, 350);
             };
 
-            // Delegated events continue working after the table body is refreshed by AJAX.
-            document.addEventListener('click', (event) => {
-                const row = event.target.closest('[data-order-row]');
-                if (!row || event.target.closest('a,button,form,input,select,textarea,label,dialog'))
+            const openOrderDetails = (summary) => {
+                const orderId = summary?.dataset.orderRow;
+                const dialog = orderId ? document.getElementById(`order-items-${orderId}`) : null;
+                if (!summary || !dialog || dialog.open) return;
+
+                summary.setAttribute('aria-expanded', 'true');
+                if (typeof dialog.showModal === 'function') {
+                    dialog.addEventListener('close', () => {
+                        summary.setAttribute('aria-expanded', 'false');
+                        if (document.contains(summary)) summary.focus({ preventScroll: true });
+                        flushDeferredOrdersRefresh();
+                    }, { once: true });
+                    dialog.showModal();
+                } else {
+                    dialog.setAttribute('open', 'open');
+                }
+            };
+
+            const closeOrderDetails = (dialog) => {
+                if (!dialog) return;
+                if (typeof dialog.close === 'function' && dialog.open) {
+                    dialog.close();
                     return;
-                toggleOrderDetails(row);
+                }
+                dialog.removeAttribute('open');
+                const orderId = dialog.id.replace('order-items-', '');
+                document.querySelector(`[data-order-row="${orderId}"]`)?.setAttribute('aria-expanded', 'false');
+                flushDeferredOrdersRefresh();
+            };
+
+            // Delegated events continue working after cards are refreshed by AJAX.
+            document.addEventListener('click', (event) => {
+                const closeButton = event.target.closest('[data-close-order-details]');
+                if (closeButton) {
+                    closeOrderDetails(closeButton.closest('dialog.order-details-dialog'));
+                    return;
+                }
+
+                const detailBackdrop = event.target.closest('dialog.order-details-dialog');
+                if (detailBackdrop && event.target === detailBackdrop) {
+                    closeOrderDetails(detailBackdrop);
+                    return;
+                }
+
+                const detailsButton = event.target.closest('[data-toggle-order-details]');
+                if (detailsButton) {
+                    const orderId = detailsButton.dataset.toggleOrderDetails;
+                    const summary = document.querySelector(`[data-order-row="${orderId}"]`);
+                    if (summary) openOrderDetails(summary);
+                    return;
+                }
+                const row = event.target.closest('[data-order-row]');
+                if (!row || event.target.closest('a,button,form,input,select,textarea,label,dialog')) return;
+                openOrderDetails(row);
             });
 
             document.addEventListener('keydown', (event) => {
@@ -1640,7 +2443,7 @@
                 if (event.target !== row && event.target.closest(
                         'a,button,form,input,select,textarea,label,dialog')) return;
                 event.preventDefault();
-                toggleOrderDetails(row);
+                openOrderDetails(row);
             });
 
             // Accessible COD confirmation dialog (also handles panels inserted by AJAX).
@@ -1664,6 +2467,7 @@
                     const dialog = closeButton.closest('dialog');
                     if (dialog?.close) dialog.close();
                     else dialog?.removeAttribute('open');
+                    flushDeferredOrdersRefresh();
                     return;
                 }
 
@@ -1672,8 +2476,17 @@
                 if (backdropDialog && event.target === backdropDialog) {
                     backdropDialog.close?.();
                     if (!backdropDialog.close) backdropDialog.removeAttribute('open');
+                    flushDeferredOrdersRefresh();
                 }
             });
+
+            // Also catch the native Escape-key close path. The close event does not
+            // bubble, so use capture to flush any table refresh deferred by the poll.
+            document.addEventListener('close', function(event) {
+                if (event.target?.matches?.('dialog.cod-settlement-dialog')) {
+                    flushDeferredOrdersRefresh();
+                }
+            }, true);
 
             document.addEventListener('input', function(event) {
                 if (!event.target.matches('[data-cod-amount], [name="cod_collection_note"]')) return;
@@ -1751,6 +2564,10 @@
                     }
 
                     panel.replaceWith(updatedPanel);
+                    // A successful COD handoff removes the now-completed dialog with its
+                    // old panel. If a background order poll was deferred, refresh the table
+                    // only after that successful replacement.
+                    flushDeferredOrdersRefresh();
                     updateSummaryBadges(orderId, payload);
                     updateSummaryCards(payload.summary);
                     if (window.CoffeeCornerAdminApplyCounts && payload.action_counts) {
@@ -1779,8 +2596,8 @@
                 }
             });
 
-            // Poll the current order query every 12 seconds. Orders are inserted into the
-            // visible table without a page reload; filtered and later pages are respected.
+            // Poll the current order query every 12 seconds. Order cards are refreshed
+            // without a page reload; filters, expanded cards and pagination are respected.
             const liveRoot = document.querySelector('[data-live-orders]');
             let listPollBusy = false;
             const refreshOrders = async () => {
@@ -1821,24 +2638,18 @@
                     updateMoneyTotal('[data-filtered-order-total]', payload.filtered_final_total);
 
                     if (payload.replace_table && payload.rows_html !== undefined) {
-                        const tbody = document.getElementById('ordersTableBody');
-                        if (tbody) {
-                            const expandedIds = Array.from(tbody.querySelectorAll(
-                                    '[data-order-row][aria-expanded="true"]'))
-                                .map(row => row.dataset.orderRow);
-                            tbody.innerHTML = payload.rows_html;
-                            expandedIds.forEach((orderId) => {
-                                const row = tbody.querySelector(`[data-order-row="${orderId}"]`);
-                                const detail = document.getElementById(`order-items-${orderId}`);
-                                if (row && detail) {
-                                    row.setAttribute('aria-expanded', 'true');
-                                    detail.classList.remove('d-none');
-                                }
-                            });
-                        }
-                        const pagination = document.getElementById('ordersPagination');
-                        if (pagination && payload.pagination_html !== undefined) {
-                            pagination.innerHTML = payload.pagination_html;
+                        const openOrderDialog = document.querySelector('dialog.order-details-dialog[open]');
+                        const openCodDialog = document.querySelector('dialog.cod-settlement-dialog[open]');
+                        if (openOrderDialog || openCodDialog) {
+                            // Replacing the card grid would detach the active dialog and its forms.
+                            deferredOrdersRefresh = true;
+                        } else {
+                            const cardsContainer = document.getElementById('ordersCardsContainer');
+                            if (cardsContainer) cardsContainer.innerHTML = payload.rows_html;
+                            const pagination = document.getElementById('ordersPagination');
+                            if (pagination && payload.pagination_html !== undefined) {
+                                pagination.innerHTML = payload.pagination_html;
+                            }
                         }
                     }
 

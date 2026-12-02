@@ -431,6 +431,72 @@
             padding: 14px 20px
         }
 
+
+        /* Inventory snapshot and movement history cards */
+        .cc-s-stock-grid, .cc-s-movement-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 13px;
+            padding: 15px;
+        }
+        .cc-s-stock-card, .cc-s-movement-card {
+            min-width: 0;
+            padding: 15px;
+            border: 1px solid #e1ebe4;
+            border-radius: 15px;
+            background: linear-gradient(155deg, #fff 0%, #fbfdfb 100%);
+            box-shadow: 0 4px 14px #204b3009;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .cc-s-stock-card:hover, .cc-s-movement-card:hover {
+            transform: translateY(-2px);
+            border-color: #c5ddcb;
+            box-shadow: 0 10px 24px #204b3013;
+        }
+        .cc-s-stock-card-top, .cc-s-stock-card-bottom, .cc-s-movement-top,
+        .cc-s-movement-product, .cc-s-movement-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 9px;
+        }
+        .cc-s-stock-card-top, .cc-s-movement-top { align-items: flex-start; }
+        .cc-s-stock-icon, .cc-s-movement-icon {
+            width: 40px; height: 40px; flex: 0 0 40px;
+            display: grid; place-items: center; border-radius: 12px;
+            background: #e9f4ec; color: #176b4b; font-size: 18px;
+        }
+        .cc-s-stock-name, .cc-s-movement-name {
+            min-width: 0; margin-top: 11px; font-size: 14px; line-height: 1.4;
+            font-weight: 850; color: #203b2b; overflow-wrap: anywhere;
+        }
+        .cc-s-stock-sub, .cc-s-movement-sub { margin-top: 3px; color: #829087; font-size: 11px; }
+        .cc-s-stock-metrics {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 13px;
+        }
+        .cc-s-stock-metric {
+            padding: 10px 11px; border: 1px solid #edf2ed; border-radius: 11px; background: #f8fbf8;
+        }
+        .cc-s-stock-metric-label { color: #839087; font-size: 9px; font-weight: 850; letter-spacing: .07em; text-transform: uppercase; }
+        .cc-s-stock-metric-value { margin-top: 4px; color: #294734; font-size: 16px; font-weight: 900; }
+        .cc-s-stock-card-bottom { margin-top: 12px; padding-top: 11px; border-top: 1px solid #edf2ed; }
+        .cc-s-stock-id { color: #819087; font-size: 10px; }
+        .cc-s-stock-type { color: #607568; font-size: 10px; font-weight: 750; text-transform: capitalize; }
+        .cc-s-movement-card { display: flex; flex-direction: column; gap: 10px; }
+        .cc-s-movement-product { justify-content: flex-start; align-items: flex-start; }
+        .cc-s-movement-qty { font-size: 20px; font-weight: 900; white-space: nowrap; }
+        .cc-s-movement-qty.in { color: #277347; }
+        .cc-s-movement-qty.out { color: #b34646; }
+        .cc-s-movement-detail { padding: 9px 10px; border-radius: 10px; background: #f7faf7; color: #64766a; font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+        .cc-s-movement-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid #edf2ed; color: #829087; font-size: 10px; }
+        .cc-s-card-empty { grid-column: 1 / -1; padding: 42px 18px; text-align: center; color: #829087; }
+        .cc-s-card-empty i { display: block; margin-bottom: 9px; color: #8ab99a; font-size: 33px; }
+        @media (max-width: 1199px) { .cc-s-stock-grid, .cc-s-movement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 575px) {
+            .cc-s-stock-grid, .cc-s-movement-grid { grid-template-columns: minmax(0, 1fr); padding: 11px; gap: 10px; }
+            .cc-s-stock-card, .cc-s-movement-card { padding: 13px; }
+        }
+
         .cc-s-modal .btn-success {
             background: #176b4b;
             border-color: #176b4b;
@@ -455,6 +521,68 @@
                 padding: 13px
             }
         }
+    
+
+        /* SK Coffee Aura dark-mode support for Inventory cards and adjustment modal */
+        html[data-cc-theme="dark"] .cc-stock {
+            --g: var(--cc-theme-green);
+            --gd: #174b35;
+            --line: var(--cc-theme-border);
+            background: linear-gradient(180deg, var(--cc-theme-surface-muted), var(--cc-theme-bg) 320px) !important;
+            color: var(--cc-theme-text) !important;
+        }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-title,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-section-title,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-name,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-name,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-metric-value,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-qty,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .modal-title { color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-sub,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stat-label,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-filter-hint,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-section-hint,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-sub,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-sub,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-id,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-type,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-metric-label,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-bottom { color: var(--cc-theme-muted) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stat,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-filter,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-section,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-card,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-card,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-metric,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-detail {
+            background: var(--cc-theme-surface) !important;
+            border-color: var(--cc-theme-border) !important;
+            color: var(--cc-theme-text) !important;
+            box-shadow: var(--cc-theme-shadow);
+        }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-section-head { background: var(--cc-theme-surface-raised) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stock-icon,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-movement-icon,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-stat-icon,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-filter-icon { background: var(--cc-theme-green-soft) !important; color: var(--cc-theme-green) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-stock .form-control,
+        html[data-cc-theme="dark"] .cc-stock .form-select,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .form-control,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .form-select { background: var(--cc-theme-input) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-reset,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .btn-light { background: var(--cc-theme-surface-muted) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .modal-content { background: var(--cc-theme-surface) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .modal-header,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .modal-footer { background: var(--cc-theme-surface-raised) !important; border-color: var(--cc-theme-border) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-modal .form-label { color: var(--cc-theme-muted) !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-pagination .page-link { background: var(--cc-theme-surface-muted); border-color: var(--cc-theme-border); color: var(--cc-theme-text); }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-pagination .page-item.active .page-link { background: var(--cc-theme-green) !important; border-color: var(--cc-theme-green) !important; color: #102118 !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-chip.good,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-chip.in { background: #1e4935 !important; color: #9ce0b5 !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-chip.low { background: #4b3d24 !important; color: #f5d18b !important; }
+        html[data-cc-theme="dark"] .cc-stock .cc-s-chip.out,
+        html[data-cc-theme="dark"] .cc-stock .cc-s-chip.outmove { background: #4a2a2b !important; color: #ffb7b4 !important; }
+
     </style>
     <div class="cc-stock">
         @if (session('success'))
@@ -586,59 +714,52 @@
                         stock is a visual warning at {{ $lowStockThreshold }} units or fewer.</p>
                 </div><span class="badge rounded-pill text-bg-light border">{{ $stockItems->total() }} products</span>
             </div>
-            <div class="table-responsive">
-                <table class="table cc-s-table">
-                    <thead>
-                        <tr>
-                            <th>PRODUCT</th>
-                            <th>CATEGORY</th>
-                            <th>PRODUCT TYPE</th>
-                            <th class="text-end">ON HAND</th>
-                            <th>STOCK STATUS</th>
-                            <th class="text-end">SELLING PRICE</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($stockItems as $item)
-                            @php($qty = (int) ($item->qty ?? 0))
-                            <tr>
-                                <td>
-                                    <div class="cc-s-product">{{ $item->product_name }}</div>
-                                    <div class="small text-muted">Product #{{ $item->product_id }}</div>
-                                </td>
-                                <td>{{ $item->category->category_name ?? 'Uncategorised' }}</td>
-                                <td><span
-                                        class="badge rounded-pill text-bg-light border">{{ ucfirst($item->product_type ?: 'stock') }}</span>
-                                </td>
-                                <td class="text-end cc-s-qty">{{ number_format($qty) }}</td>
-                                <td>
-                                    @if ($qty <= 0)
-                                        <span class="cc-s-chip out"><i class="bi bi-x-circle-fill"></i> Out of
-                                            stock</span>
-                                    @elseif($qty <= $lowStockThreshold)
-                                        <span class="cc-s-chip low"><i class="bi bi-exclamation-circle-fill"></i> Low
-                                        stock</span>@else<span class="cc-s-chip good"><i
-                                                class="bi bi-check-circle-fill"></i> Healthy</span>
-                                    @endif
-                                </td>
-                                <td class="text-end fw-semibold">${{ number_format((float) $item->price, 2) }}</td>
-                            </tr>
-                        @empty<tr>
-                                <td colspan="6">
-                                    <div class="cc-s-empty"><i class="bi bi-box-seam d-block mb-2"></i>
-                                        <div class="fw-bold text-dark">No stock products match</div>
-                                        <div class="small">Change the product/category/stock-level filters or add a
-                                            stock-tracked product.</div>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="cc-s-stock-grid">
+                @forelse ($stockItems as $item)
+                    @php
+                        $qty = (int) ($item->qty ?? 0);
+                        $stockState = $qty <= 0 ? 'out' : ($qty <= $lowStockThreshold ? 'low' : 'good');
+                        $stockLabel = $stockState === 'out' ? 'Out of stock' : ($stockState === 'low' ? 'Low stock' : 'Healthy');
+                    @endphp
+                    <article class="cc-s-stock-card">
+                        <div class="cc-s-stock-card-top">
+                            <span class="cc-s-stock-icon"><i class="bi bi-box-seam"></i></span>
+                            <span class="cc-s-chip {{ $stockState }}">
+                                @if ($stockState === 'out') <i class="bi bi-x-circle-fill"></i>
+                                @elseif ($stockState === 'low') <i class="bi bi-exclamation-circle-fill"></i>
+                                @else <i class="bi bi-check-circle-fill"></i> @endif
+                                {{ $stockLabel }}
+                            </span>
+                        </div>
+                        <div class="cc-s-stock-name">{{ $item->product_name }}</div>
+                        <div class="cc-s-stock-sub">{{ $item->category?->category_name ?? 'Uncategorised' }}</div>
+                        <div class="cc-s-stock-metrics">
+                            <div class="cc-s-stock-metric">
+                                <div class="cc-s-stock-metric-label">On hand</div>
+                                <div class="cc-s-stock-metric-value">{{ number_format($qty) }}</div>
+                            </div>
+                            <div class="cc-s-stock-metric">
+                                <div class="cc-s-stock-metric-label">Selling price</div>
+                                <div class="cc-s-stock-metric-value">${{ number_format((float) $item->price, 2) }}</div>
+                            </div>
+                        </div>
+                        <div class="cc-s-stock-card-bottom">
+                            <span class="cc-s-stock-id">Product #{{ $item->product_id }}</span>
+                            <span class="cc-s-stock-type">{{ ucfirst($item->product_type ?: 'stock') }}</span>
+                        </div>
+                    </article>
+                @empty
+                    <div class="cc-s-card-empty">
+                        <i class="bi bi-box-seam"></i>
+                        <div class="fw-bold text-dark">No stock products match</div>
+                        <div class="small">Change the product/category/stock-level filters or add a stock-tracked product.</div>
+                    </div>
+                @endforelse
             </div>
-            <div class="cc-s-pagination"><span class="small text-muted">Showing
-                    {{ $stockItems->firstItem() ?? 0 }}–{{ $stockItems->lastItem() ?? 0 }} of {{ $stockItems->total() }}
-                    products</span>{{ $stockItems->appends(request()->except('stock_page'))->links() }}</div>
+            <div class="cc-s-pagination">
+                <span class="small text-muted">Showing {{ $stockItems->firstItem() ?? 0 }}–{{ $stockItems->lastItem() ?? 0 }} of {{ $stockItems->total() }} products</span>
+                {{ $stockItems->appends(request()->except('stock_page'))->links() }}
+            </div>
         </section>
         <section class="cc-s-section">
             <div class="cc-s-section-head">
@@ -650,66 +771,57 @@
                 <div class="d-flex gap-2 align-items-center">@include('admin.partials.export-actions', ['exportType' => 'inventory'])<span
                         class="badge rounded-pill text-bg-light border">{{ $logs->total() }} movements</span></div>
             </div>
-            <div class="table-responsive">
-                <table class="table cc-s-table">
-                    <thead>
-                        <tr>
-                            <th>LOG</th>
-                            <th>PRODUCT</th>
-                            <th>MOVEMENT</th>
-                            <th class="text-end">QUANTITY</th>
-                            <th>REASON</th>
-                            <th>NOTE</th>
-                            <th>RECORDED BY</th>
-                            <th>DATE & TIME</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($logs as $log)
-                            @php($isIn = strtolower((string) $log->type) === 'in')
-                            <tr>
-                                <td class="cc-s-id">#{{ $log->log_id }}</td>
-                                <td>
-                                    <div class="cc-s-product">{{ $log->product->product_name ?? 'Deleted product' }}</div>
-                                    <div class="small text-muted">{{ $log->product?->category?->category_name ?? '—' }}
-                                    </div>
-                                </td>
-                                <td>
-                                    @if ($isIn)
-                                        <span class="cc-s-chip in"><i class="bi bi-arrow-down-left-circle-fill"></i> Stock
-                                        In</span>@else<span class="cc-s-chip outmove"><i
-                                                class="bi bi-arrow-up-right-circle-fill"></i> Stock Out</span>
-                                    @endif
-                                </td>
-                                <td class="text-end fw-bold {{ $isIn ? 'text-success' : 'text-danger' }}">
-                                    {{ $isIn ? '+' : '−' }}{{ number_format($log->quantity) }}</td>
-                                <td>{{ $log->reason ?: 'Adjustment' }}</td>
-                                <td class="text-muted">{{ $log->note ?: '—' }}</td>
-                                <td>{{ $log->user->name ?? 'System' }}</td>
-                                <td class="text-nowrap">
-                                    @if ($log->log_date)
-                                        {{ \Carbon\Carbon::parse($log->log_date)->format('d M Y · H:i') }}
-                                    @elseif($log->created_at)
-                                        {{ $log->created_at->format('d M Y · H:i') }}@else—
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty<tr>
-                                <td colspan="8">
-                                    <div class="cc-s-empty"><i class="bi bi-clock-history d-block mb-2"></i>
-                                        <div class="fw-bold text-dark">No stock movements found</div>
-                                        <div class="small">Adjust the movement filters or record a purchase/stock
-                                            adjustment.</div>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            <div class="cc-s-movement-grid">
+                @forelse ($logs as $log)
+                    @php
+                        $isIn = strtolower((string) $log->type) === 'in';
+                        $movementDate = $log->log_date
+                            ? \Carbon\Carbon::parse($log->log_date)
+                            : $log->created_at;
+                    @endphp
+                    <article class="cc-s-movement-card">
+                        <div class="cc-s-movement-top">
+                            <div>
+                                <span class="cc-s-id">MOVEMENT #{{ $log->log_id }}</span>
+                                <div class="cc-s-movement-sub">{{ $movementDate?->format('d M Y · H:i') ?? 'Date unavailable' }}</div>
+                            </div>
+                            @if ($isIn)
+                                <span class="cc-s-chip in"><i class="bi bi-arrow-down-left-circle-fill"></i> Stock In</span>
+                            @else
+                                <span class="cc-s-chip outmove"><i class="bi bi-arrow-up-right-circle-fill"></i> Stock Out</span>
+                            @endif
+                        </div>
+                        <div class="cc-s-movement-product">
+                            <span class="cc-s-movement-icon"><i class="bi bi-box-seam"></i></span>
+                            <div class="min-w-0">
+                                <div class="cc-s-movement-name">{{ $log->product?->product_name ?? 'Deleted product' }}</div>
+                                <div class="cc-s-movement-sub">{{ $log->product?->category?->category_name ?? '—' }}</div>
+                            </div>
+                            <div class="cc-s-movement-qty {{ $isIn ? 'in' : 'out' }}">{{ $isIn ? '+' : '−' }}{{ number_format((float) $log->quantity) }}</div>
+                        </div>
+                        <div class="cc-s-movement-detail">
+                            <strong>{{ $log->reason ?: 'Adjustment' }}</strong>
+                            @if ($log->note)
+                                <div class="mt-1">{{ $log->note }}</div>
+                            @endif
+                        </div>
+                        <div class="cc-s-movement-bottom">
+                            <span><i class="bi bi-person me-1"></i>{{ $log->user?->name ?? 'System' }}</span>
+                            <span>{{ $movementDate?->format('d M Y') ?? '—' }}</span>
+                        </div>
+                    </article>
+                @empty
+                    <div class="cc-s-card-empty">
+                        <i class="bi bi-clock-history"></i>
+                        <div class="fw-bold text-dark">No stock movements found</div>
+                        <div class="small">Adjust the movement filters or record a purchase/stock adjustment.</div>
+                    </div>
+                @endforelse
             </div>
-            <div class="cc-s-pagination"><span class="small text-muted">Showing
-                    {{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }} of {{ $logs->total() }}
-                    movements</span>{{ $logs->appends(request()->except('log_page'))->links() }}</div>
+            <div class="cc-s-pagination">
+                <span class="small text-muted">Showing {{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }} of {{ $logs->total() }} movements</span>
+                {{ $logs->appends(request()->except('log_page'))->links() }}
+            </div>
         </section>
     </div>
     <div class="modal fade cc-s-modal" id="adjustStockModal" tabindex="-1" aria-labelledby="adjustStockModalLabel"

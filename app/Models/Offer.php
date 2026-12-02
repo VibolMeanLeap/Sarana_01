@@ -31,6 +31,11 @@ class Offer extends Model
         return $this->belongsTo(Product::class, 'product_id', 'product_id');
     }
 
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class, 'applied_offer_id', 'offer_id');
+    }
+
     public function scopeActiveNow(Builder $query): Builder
     {
         // The admin form selects calendar dates (not times). Use date comparisons

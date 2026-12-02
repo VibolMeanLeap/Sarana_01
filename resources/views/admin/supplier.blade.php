@@ -4,558 +4,143 @@
 @section('topbar_title', 'Supplier management')
 
 @push('styles')
-    <style>
-        .supplier-page {
-            --supplier-ink: #202a25;
-            --supplier-muted: #78857d;
-            --supplier-line: #e8eee9;
-        }
+<style>
+    .cc-suppliers{--cs-ink:#20372a;--cs-muted:#78867d;--cs-line:#e3ece5;--cs-green:#176b4b;background:linear-gradient(180deg,#edf5ef 0,#f5f8f5 270px,#f5f8f5 100%);border-radius:22px;padding:clamp(14px,2vw,25px);color:var(--cs-ink)}
+    .cc-suppliers *{box-sizing:border-box}
+    .cs-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    .cs-kicker{font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;color:#4b8768}
+    .cs-title{margin:4px 0;color:#1d3529;font-size:clamp(24px,3vw,31px);font-weight:850;letter-spacing:-.045em}
+    .cs-subtitle{max-width:680px;margin:0;color:var(--cs-muted);font-size:13px;line-height:1.65}
+    .cs-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .cs-add{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:0;border-radius:12px;background:#176b4b;color:#fff;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 7px 16px #176b4b22;transition:transform .15s ease,background .15s ease}.cs-add:hover{background:#104d38;color:#fff;transform:translateY(-1px)}
+    .cs-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .cs-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:15px 17px;border:1px solid #d5e7d9;border-radius:15px;background:linear-gradient(135deg,#fff,#f1f8f3);box-shadow:0 5px 15px #204b3010}
+    .cs-stat-label{color:#77857b;font-size:10px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}.cs-stat-value{margin-top:3px;color:#1b3f2e;font-size:24px;font-weight:850;letter-spacing:-.04em;line-height:1.15}.cs-stat-note{margin-top:3px;color:#89968d;font-size:10px}.cs-stat-icon{display:grid;place-items:center;width:41px;height:41px;flex:0 0 41px;border-radius:13px;background:#dff0e4;color:#176b4b;font-size:19px}
+    .cs-filter{margin-bottom:16px;padding:16px 17px;border:1px solid #cfe4d4;border-radius:17px;background:linear-gradient(120deg,#e4f1e7,#f0f7f1);box-shadow:inset 0 1px 0 #ffffffbf}
+    .cs-filter-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}.cs-filter-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#cfe8d5;color:#176b4b}.cs-filter-title{margin:0;color:#214b35;font-size:14px;font-weight:850}.cs-filter-hint{margin:2px 0 0;color:#688071;font-size:11px}
+    .cs-filter-grid{display:grid;grid-template-columns:minmax(220px,2fr) minmax(140px,1fr) minmax(140px,1fr) auto;gap:9px;align-items:end}.cs-field{min-width:0}.cs-field label{display:block;margin:0 0 6px;color:#53705e;font-size:9px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+    .cc-suppliers .form-control,.cc-suppliers .form-select{width:100%;height:41px;min-width:0;border:1px solid #d7e4da;border-radius:10px;background:#fff;color:#24382c;font-size:12px;box-shadow:none}.cc-suppliers .form-control:focus,.cc-suppliers .form-select:focus{border-color:#64a77b;box-shadow:0 0 0 3px #176b4b18}
+    .cs-filter-actions{display:flex;gap:7px}.cs-apply,.cs-reset{height:41px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap;text-decoration:none}.cs-apply{border:0;background:#176b4b;color:#fff}.cs-apply:hover{background:#104d38;color:#fff}.cs-reset{border:1px solid #cbdacf;background:#f8fbf8;color:#496452}.cs-reset:hover{background:#e7f2e9;color:#176b4b}
+    .cs-directory{overflow:hidden;border:1px solid var(--cs-line);border-radius:17px;background:#fff;box-shadow:0 8px 24px #204b300c}.cs-directory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;border-bottom:1px solid var(--cs-line);background:linear-gradient(90deg,#f1f7f2,#fff)}.cs-directory-title{margin:0;color:#1d3d2c;font-size:15px;font-weight:850}.cs-directory-meta{margin-top:3px;color:#7b8980;font-size:11px}
+    .cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px}.cs-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #e2ebe4;border-radius:18px;background:#fff;box-shadow:0 7px 20px #204b300c;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.cs-card:hover{transform:translateY(-2px);border-color:#c7dfcd;box-shadow:0 13px 28px #204b3017}
+    .cs-card-head{display:flex;align-items:center;gap:12px;padding:15px 15px 12px}.cs-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #dcebe0;border-radius:15px;background:linear-gradient(145deg,#e8f4eb,#dcefe1);color:#176b4b;font-size:18px;font-weight:900}.cs-card-title-wrap{min-width:0}.cs-name{margin:0;color:#203b2b;font-size:14px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}.cs-id{margin-top:4px;color:#89958d;font-size:10px;font-weight:750;letter-spacing:.04em}
+    .cs-card-body{display:grid;gap:10px;padding:0 15px 15px}.cs-info{display:flex;align-items:flex-start;gap:9px;min-width:0;color:#526258;font-size:11px;line-height:1.5}.cs-info i{width:15px;flex:0 0 15px;margin-top:1px;color:#83a18d;text-align:center}.cs-info span,.cs-info a{min-width:0;overflow-wrap:anywhere;color:inherit;text-decoration:none}.cs-info a:hover{color:#176b4b;text-decoration:underline}.cs-info.muted{color:#98a39b}
+    .cs-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding:12px 15px;border-top:1px solid #edf2ed;background:#fbfdfb}.cs-record-type{display:inline-flex;align-items:center;gap:5px;color:#829087;font-size:10px;font-weight:750}.cs-card-actions{display:flex;gap:7px}.cs-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;border:1px solid #cbded0;border-radius:10px;background:#eef6f0;color:#276344;text-decoration:none;font-size:10px;font-weight:800}.cs-action:hover{border-color:#a9cfb3;background:#e3f1e6;color:#176b4b}.cs-action.danger{border-color:#f0d9d7;background:#fff8f7;color:#a94d48}.cs-action.danger:hover{border-color:#e9bcb8;background:#fff0ef;color:#963a35}.cs-delete-form{margin:0}
+    .cs-empty{grid-column:1/-1;padding:48px 18px;text-align:center;color:#829087}.cs-empty i{display:block;margin-bottom:9px;color:#8ab99a;font-size:34px}
+    .cs-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 17px;border-top:1px solid #edf2ed;background:#fbfdfb}.cs-pagination .pagination{gap:4px;margin:0}.cs-pagination .page-link{border-color:#dce8df;border-radius:9px!important;color:#3d664e;font-size:11px}.cs-pagination .page-item.active .page-link{border-color:#176b4b;background:#176b4b;color:#fff}.cs-pagination nav p{display:none}
+    @media(max-width:1199px){.cs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-field.search-field{grid-column:1/-1}}
+    @media(max-width:767px){.cc-suppliers{padding:13px;border-radius:16px}.cs-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-grid{grid-template-columns:1fr;padding:12px}.cs-filter{padding:13px}.cs-filter-grid{grid-template-columns:1fr}.cs-field.search-field{grid-column:auto}.cs-filter-actions>*{flex:1}.cs-pagination{align-items:flex-start}}
 
-        .supplier-page .supplier-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 18px;
-            margin-bottom: 22px;
-        }
 
-        .supplier-page .supplier-kicker {
-            color: #176b4b;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .15em;
-            text-transform: uppercase;
-            margin-bottom: 7px;
-        }
+    /* SK Coffee Aura dark-mode support for Supplier cards */
+    html[data-cc-theme="dark"] .cc-suppliers {
+        --cs-ink: var(--cc-theme-text);
+        --cs-muted: var(--cc-theme-muted);
+        --cs-line: var(--cc-theme-border);
+        background: linear-gradient(180deg, var(--cc-theme-surface-muted), var(--cc-theme-bg) 300px) !important;
+        color: var(--cc-theme-text) !important;
+    }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-title,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-directory-title,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-name,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-stat-value,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-filter-title,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-info,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-field label { color: var(--cc-theme-text) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-subtitle,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-stat-label,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-stat-note,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-directory-meta,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-id,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-record-type,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-filter-hint { color: var(--cc-theme-muted) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-stat,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-filter,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-directory,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-card,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-card-footer,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-pagination {
+        background: var(--cc-theme-surface) !important;
+        border-color: var(--cc-theme-border) !important;
+        color: var(--cc-theme-text) !important;
+        box-shadow: var(--cc-theme-shadow);
+    }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-directory-head { background: var(--cc-theme-surface-raised) !important; border-color: var(--cc-theme-border) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-avatar,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-stat-icon,
+    html[data-cc-theme="dark"] .cc-suppliers .cs-filter-icon { background: var(--cc-theme-green-soft) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-green) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .form-control,
+    html[data-cc-theme="dark"] .cc-suppliers .form-select { background: var(--cc-theme-input) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-reset { background: var(--cc-theme-surface-raised) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-text) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-action { background: var(--cc-theme-green-soft) !important; border-color: var(--cc-theme-border) !important; color: var(--cc-theme-green) !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-action.danger { background: #42282a !important; border-color: #654044 !important; color: #ffb7b4 !important; }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-pagination .page-link { background: var(--cc-theme-surface-raised); border-color: var(--cc-theme-border); color: var(--cc-theme-text); }
+    html[data-cc-theme="dark"] .cc-suppliers .cs-pagination .page-item.active .page-link { background: var(--cc-theme-green) !important; border-color: var(--cc-theme-green) !important; color: #102118 !important; }
 
-        .supplier-page .supplier-title {
-            color: var(--supplier-ink);
-            font-family: 'Manrope', 'DM Sans', sans-serif;
-            font-size: 27px;
-            font-weight: 800;
-            letter-spacing: -.8px;
-            margin: 0;
-        }
-
-        .supplier-page .supplier-subtitle {
-            color: var(--supplier-muted);
-            font-size: 13px;
-            margin: 7px 0 0;
-            max-width: 620px;
-        }
-
-        .supplier-page .supplier-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-
-        .supplier-page .supplier-add {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #176b4b;
-            border: 1px solid #176b4b;
-            border-radius: 11px;
-            color: #fff;
-            font-weight: 700;
-            padding: 10px 15px;
-            text-decoration: none;
-            box-shadow: 0 6px 16px #176b4b20;
-        }
-
-        .supplier-page .supplier-add:hover {
-            background: #104d38;
-            border-color: #104d38;
-            color: #fff;
-        }
-
-        .supplier-page .supplier-stat {
-            height: 100%;
-            border: 1px solid var(--supplier-line);
-            border-radius: 15px;
-            background: #fff;
-            padding: 17px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            box-shadow: 0 3px 12px rgba(25, 55, 38, .025);
-        }
-
-        .supplier-page .supplier-stat-label {
-            color: #87938b;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-        }
-
-        .supplier-page .supplier-stat-value {
-            color: var(--supplier-ink);
-            font-family: 'Manrope', 'DM Sans', sans-serif;
-            font-size: 25px;
-            line-height: 1.2;
-            font-weight: 800;
-            margin-top: 6px;
-        }
-
-        .supplier-page .supplier-stat-icon {
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
-            display: grid;
-            place-items: center;
-            border-radius: 13px;
-            background: #eaf4ed;
-            color: #176b4b;
-            font-size: 18px;
-        }
-
-        .supplier-page .supplier-filter-card {
-            border: 1px solid var(--supplier-line);
-            border-radius: 15px;
-            background: #fff;
-            padding: 16px;
-        }
-
-        .supplier-page .supplier-filter-label {
-            color: #69766e;
-            font-size: 11px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .supplier-page .supplier-filter-card .form-control,
-        .supplier-page .supplier-filter-card .form-select {
-            min-height: 42px;
-            font-size: 13px;
-        }
-
-        .supplier-page .supplier-table-card {
-            border: 1px solid var(--supplier-line);
-            border-radius: 16px;
-            background: #fff;
-            overflow: hidden;
-            box-shadow: 0 3px 12px rgba(25, 55, 38, .025);
-        }
-
-        .supplier-page .supplier-table-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 18px 20px;
-            border-bottom: 1px solid var(--supplier-line);
-        }
-
-        .supplier-page .supplier-table-title {
-            font-family: 'Manrope', 'DM Sans', sans-serif;
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--supplier-ink);
-            margin: 0;
-        }
-
-        .supplier-page .supplier-count {
-            color: #637067;
-            background: #f3f6f4;
-            border: 1px solid #e7ece8;
-            border-radius: 99px;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 5px 10px;
-            white-space: nowrap;
-        }
-
-        .supplier-page .table {
-            margin: 0;
-            min-width: 760px;
-        }
-
-        .supplier-page .table thead th {
-            padding: 13px 18px;
-            background: #fbfcfb;
-            border-bottom: 1px solid var(--supplier-line);
-            font-size: 10px;
-            letter-spacing: .09em;
-            color: #89958d;
-        }
-
-        .supplier-page .table tbody td {
-            padding: 15px 18px;
-            border-bottom: 1px solid #eff2ef;
-        }
-
-        .supplier-page .table tbody tr:last-child td {
-            border-bottom: 0;
-        }
-
-        .supplier-page .table tbody tr:hover {
-            background: #fbfdfb;
-        }
-
-        .supplier-page .supplier-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-            flex: 0 0 40px;
-            background: #eaf4ed;
-            color: #176b4b;
-            font-family: 'Manrope', 'DM Sans', sans-serif;
-            font-size: 14px;
-            font-weight: 800;
-        }
-
-        .supplier-page .supplier-name {
-            color: #91DCAF;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .supplier-page .supplier-id {
-            color: #8a958e;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .04em;
-            margin-top: 3px;
-        }
-
-        .supplier-page .supplier-contact {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            font-size: 12px;
-        }
-
-        .supplier-page .supplier-contact a {
-            color: #45564b;
-            text-decoration: none;
-        }
-
-        .supplier-page .supplier-contact a:hover {
-            color: #176b4b;
-            text-decoration: underline;
-        }
-
-        .supplier-page .supplier-contact .muted {
-            color: #9aa49d;
-        }
-
-        .supplier-page .supplier-location {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #56645b;
-            font-size: 12px;
-        }
-
-        .supplier-page .supplier-location i {
-            color: #7f9a89;
-        }
-
-        .supplier-page .supplier-action {
-            width: 34px;
-            height: 34px;
-            display: inline-grid;
-            place-items: center;
-            border: 1px solid #e5ebe6;
-            border-radius: 10px;
-            background: #fff;
-            color: #637067;
-            text-decoration: none;
-        }
-
-        .supplier-page .supplier-action:hover {
-            border-color: #b8d5c3;
-            background: #f2f8f4;
-            color: #176b4b;
-        }
-
-        .supplier-page .supplier-action.danger:hover {
-            border-color: #f0c8c5;
-            background: #fff5f4;
-            color: #b43b36;
-        }
-
-        .supplier-page .supplier-empty {
-            padding: 48px 20px;
-            text-align: center;
-        }
-
-        .supplier-page .supplier-empty-icon {
-            width: 58px;
-            height: 58px;
-            display: grid;
-            place-items: center;
-            margin: 0 auto 14px;
-            border-radius: 18px;
-            background: #edf5ef;
-            color: #176b4b;
-            font-size: 24px;
-        }
-
-        .supplier-page .supplier-pagination {
-            padding: 14px 18px;
-            border-top: 1px solid var(--supplier-line);
-        }
-
-        .supplier-page .supplier-pagination .pagination {
-            margin: 0;
-        }
-
-        .supplier-page .supplier-pagination .page-link {
-            color: #176b4b;
-            border-color: #e6ece7;
-            font-size: 12px;
-        }
-
-        .supplier-page .supplier-pagination .page-item.active .page-link {
-            color: #fff;
-            background: #176b4b;
-            border-color: #176b4b;
-        }
-
-        .supplier-page .supplier-pagination .pagination+p,
-        .supplier-page .supplier-pagination p.text-muted {
-            display: none !important;
-        }
-
-        @media(max-width:767.98px) {
-            .supplier-page .supplier-heading {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .supplier-page .supplier-title {
-                font-size: 23px;
-            }
-
-            .supplier-page .supplier-actions {
-                width: 100%;
-            }
-
-            .supplier-page .supplier-actions>* {
-                flex: 1 1 auto;
-            }
-
-            .supplier-page .supplier-table-head {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-        }
     </style>
 @endpush
 
 @section('content')
-    <div class="supplier-page">
-        <div class="supplier-heading">
-            <div>
-                <div class="supplier-kicker"><i class="bi bi-diagram-3 me-1"></i> Procurement & supply network</div>
-                <h1 class="supplier-title">Suppliers</h1>
-                <p class="supplier-subtitle">Manage vendor contacts and keep purchasing relationships organized in one place.
-                </p>
-            </div>
-            <div class="supplier-actions">
-                @include('admin.partials.export-actions', ['exportType' => 'suppliers'])
-                <a href="{{ route('supplier.create') }}" class="supplier-add"><i class="bi bi-plus-lg"></i> Add supplier</a>
-            </div>
+<div class="cc-suppliers">
+    <div class="cs-heading">
+        <div><div class="cs-kicker"><i class="bi bi-diagram-3 me-1"></i> Procurement & supply network</div><h1 class="cs-title">Suppliers</h1><p class="cs-subtitle">Manage vendor contacts and keep purchasing relationships organized in one place.</p></div>
+        <div class="cs-actions">
+            @include('admin.partials.export-actions', ['exportType' => 'suppliers'])
+            <a href="{{ route('supplier.create') }}" class="cs-add"><i class="bi bi-plus-lg"></i> Add supplier</a>
         </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-6 col-xl-3">
-                <div class="supplier-stat">
-                    <div>
-                        <div class="supplier-stat-label">Total suppliers</div>
-                        <div class="supplier-stat-value">{{ number_format($totalSupplier) }}</div>
-                    </div>
-                    <span class="supplier-stat-icon"><i class="bi bi-buildings"></i></span>
-                </div>
-            </div>
-            <div class="col-6 col-xl-3">
-                <div class="supplier-stat">
-                    <div>
-                        <div class="supplier-stat-label">Email contacts</div>
-                        <div class="supplier-stat-value">{{ number_format($suppliersWithEmail) }}</div>
-                    </div>
-                    <span class="supplier-stat-icon"><i class="bi bi-envelope"></i></span>
-                </div>
-            </div>
-            <div class="col-6 col-xl-3">
-                <div class="supplier-stat">
-                    <div>
-                        <div class="supplier-stat-label">Phone contacts</div>
-                        <div class="supplier-stat-value">{{ number_format($suppliersWithPhone) }}</div>
-                    </div>
-                    <span class="supplier-stat-icon"><i class="bi bi-telephone"></i></span>
-                </div>
-            </div>
-            <div class="col-6 col-xl-3">
-                <div class="supplier-stat">
-                    <div>
-                        <div class="supplier-stat-label">Locations covered</div>
-                        <div class="supplier-stat-value">{{ number_format($supplierLocations) }}</div>
-                    </div>
-                    <span class="supplier-stat-icon"><i class="bi bi-geo-alt"></i></span>
-                </div>
-            </div>
-        </div>
-
-        @include('admin.message.message')
-
-        @if (session('error'))
-            <div class="alert alert-warning border-0 rounded-3 d-flex align-items-start gap-2" role="alert">
-                <i class="bi bi-exclamation-triangle-fill mt-1"></i>
-                <div>{{ session('error') }}</div>
-            </div>
-        @endif
-
-        <div class="supplier-filter-card mb-3">
-            <form method="GET" action="{{ route('supplier.list') }}" class="row g-2 align-items-end">
-                <div class="col-12 col-lg-5">
-                    <label class="supplier-filter-label" for="supplierSearch">Search suppliers</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0"
-                            style="border-color:#dfe6e1;border-radius:9px 0 0 9px"><i
-                                class="bi bi-search text-muted"></i></span>
-                        <input id="supplierSearch" class="form-control border-start-0" style="border-radius:0 9px 9px 0"
-                            type="search" name="search" value="{{ request('search') }}"
-                            placeholder="Name, email, phone or location...">
-                    </div>
-                </div>
-                <div class="col-6 col-lg-2">
-                    <label class="supplier-filter-label" for="supplierSort">Sort by</label>
-                    <select id="supplierSort" name="sort_by" class="form-select">
-                        <option value="supplier_id" @selected(request('sort_by', 'supplier_id') === 'supplier_id')>Recently added</option>
-                        <option value="name" @selected(request('sort_by') === 'name')>Supplier name</option>
-                        <option value="address" @selected(request('sort_by') === 'address')>Location</option>
-                    </select>
-                </div>
-                <div class="col-6 col-lg-2">
-                    <label class="supplier-filter-label" for="supplierDirection">Order</label>
-                    <select id="supplierDirection" name="sort_dir" class="form-select">
-                        <option value="desc" @selected(request('sort_dir', 'desc') === 'desc')>Newest first</option>
-                        <option value="asc" @selected(request('sort_dir') === 'asc')>Oldest first</option>
-                    </select>
-                </div>
-                <div class="col-12 col-lg-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-cc flex-grow-1"><i class="bi bi-funnel me-1"></i> Apply
-                        filters</button>
-                    <a href="{{ route('supplier.list') }}" class="btn btn-cc-light" title="Clear filters"><i
-                            class="bi bi-arrow-counterclockwise"></i></a>
-                </div>
-            </form>
-        </div>
-
-        <section class="supplier-table-card">
-            <div class="supplier-table-head">
-                <div>
-                    <h2 class="supplier-table-title">Supplier directory</h2>
-                    <div class="small text-muted mt-1">Contact details for your product and purchase partners.</div>
-                </div>
-                <span class="supplier-count">{{ number_format($supp_key->total()) }}
-                    {{ $supp_key->total() === 1 ? 'record' : 'records' }}</span>
-            </div>
-
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th class="ps-4">SUPPLIER</th>
-                            <th>CONTACT INFORMATION</th>
-                            <th>LOCATION</th>
-                            <th class="text-end pe-4">ACTIONS</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($supp_key as $supp)
-                            <tr>
-                                <td class="ps-4">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <span
-                                            class="supplier-avatar">{{ strtoupper(substr((string) ($supp->name ?: 'S'), 0, 1)) }}</span>
-                                        <div>
-                                            <div class="supplier-name">{{ $supp->name ?: 'Unnamed supplier' }}</div>
-                                            <div class="supplier-id">
-                                                SUP-{{ str_pad((string) $supp->supplier_id, 4, '0', STR_PAD_LEFT) }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="supplier-contact">
-                                        @if ($supp->phone)
-                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', (string) $supp->phone) }}"><i
-                                                    class="bi bi-telephone me-2 text-muted"></i>{{ $supp->phone }}</a>
-                                        @else
-                                            <span class="muted"><i class="bi bi-telephone me-2"></i>No phone number</span>
-                                        @endif
-                                        @if ($supp->email)
-                                            <a href="mailto:{{ $supp->email }}"><i
-                                                    class="bi bi-envelope me-2 text-muted"></i>{{ $supp->email }}</a>
-                                        @else
-                                            <span class="muted"><i class="bi bi-envelope me-2"></i>No email
-                                                address</span>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="supplier-location"><i
-                                            class="bi bi-geo-alt-fill"></i>{{ $supp->address ?: 'Location not provided' }}</span>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="d-inline-flex align-items-center gap-2">
-                                        <a href="{{ route('supplier.edit', $supp->supplier_id) }}"
-                                            class="supplier-action" title="Edit supplier"
-                                            aria-label="Edit {{ $supp->name }}"><i class="bi bi-pencil-square"></i></a>
-                                        <form action="{{ route('supplier.delete', $supp->supplier_id) }}" method="POST"
-                                            class="d-inline"
-                                            onsubmit="return confirm('Delete this supplier? This is only possible when the supplier is not linked to products or purchase history.')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="supplier-action danger" title="Delete supplier"
-                                                aria-label="Delete {{ $supp->name }}"><i
-                                                    class="bi bi-trash3"></i></button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4">
-                                    <div class="supplier-empty">
-                                        <span class="supplier-empty-icon"><i class="bi bi-buildings"></i></span>
-                                        @if (request()->filled('search'))
-                                            <h3 class="h6 fw-bold mb-2">No suppliers match your search</h3>
-                                            <p class="text-muted small mb-3">Try another name, email, phone number or
-                                                location.</p>
-                                            <a href="{{ route('supplier.list') }}" class="btn btn-cc-light btn-sm">Clear
-                                                search</a>
-                                        @else
-                                            <h3 class="h6 fw-bold mb-2">No suppliers added yet</h3>
-                                            <p class="text-muted small mb-3">Add your first supplier to organize purchasing
-                                                contacts.</p>
-                                            <a href="{{ route('supplier.create') }}" class="btn btn-cc btn-sm"><i
-                                                    class="bi bi-plus-lg me-1"></i>Add first supplier</a>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if ($supp_key->hasPages())
-                <div class="supplier-pagination d-flex flex-wrap justify-content-between align-items-center gap-3">
-                    <div class="small text-muted">Showing
-                        {{ $supp_key->firstItem() ?? 0 }}–{{ $supp_key->lastItem() ?? 0 }} of
-                        {{ number_format($supp_key->total()) }} suppliers</div>
-                    {{ $supp_key->links() }}
-                </div>
-            @endif
-        </section>
     </div>
+
+    <div class="cs-stats">
+        <div class="cs-stat"><div><div class="cs-stat-label">Total suppliers</div><div class="cs-stat-value">{{ number_format($totalSupplier) }}</div><div class="cs-stat-note">Registered supply partners</div></div><span class="cs-stat-icon"><i class="bi bi-buildings"></i></span></div>
+        <div class="cs-stat"><div><div class="cs-stat-label">Email contacts</div><div class="cs-stat-value">{{ number_format($suppliersWithEmail) }}</div><div class="cs-stat-note">Available email addresses</div></div><span class="cs-stat-icon"><i class="bi bi-envelope"></i></span></div>
+        <div class="cs-stat"><div><div class="cs-stat-label">Phone contacts</div><div class="cs-stat-value">{{ number_format($suppliersWithPhone) }}</div><div class="cs-stat-note">Available phone numbers</div></div><span class="cs-stat-icon"><i class="bi bi-telephone"></i></span></div>
+        <div class="cs-stat"><div><div class="cs-stat-label">Locations covered</div><div class="cs-stat-value">{{ number_format($supplierLocations) }}</div><div class="cs-stat-note">Distinct supplier locations</div></div><span class="cs-stat-icon"><i class="bi bi-geo-alt"></i></span></div>
+    </div>
+
+    @include('admin.message.message')
+    @if(session('error'))<div class="alert alert-warning border-0 rounded-3 d-flex align-items-start gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill mt-1"></i><div>{{ session('error') }}</div></div>@endif
+    @if(session('supplier_update'))<div class="alert alert-success border-0 rounded-3 d-flex align-items-start gap-2" role="alert"><i class="bi bi-check-circle-fill mt-1"></i><div>{{ session('supplier_update') }}</div></div>@endif
+
+    <section class="cs-filter">
+        <div class="cs-filter-head"><span class="cs-filter-icon"><i class="bi bi-funnel-fill"></i></span><div><h2 class="cs-filter-title">Find suppliers</h2><p class="cs-filter-hint">Search by supplier name or contact detail, then choose the display order.</p></div></div>
+        <form method="GET" action="{{ route('supplier.list') }}" class="cs-filter-grid">
+            <div class="cs-field search-field"><label for="supplierSearch">Search suppliers</label><input id="supplierSearch" class="form-control" type="search" name="search" value="{{ request('search') }}" placeholder="Name, email, phone or location..."></div>
+            <div class="cs-field"><label for="supplierSort">Sort by</label><select id="supplierSort" name="sort_by" class="form-select"><option value="supplier_id" @selected(request('sort_by', 'supplier_id') === 'supplier_id')>Recently added</option><option value="name" @selected(request('sort_by') === 'name')>Supplier name</option><option value="address" @selected(request('sort_by') === 'address')>Location</option></select></div>
+            <div class="cs-field"><label for="supplierDirection">Order</label><select id="supplierDirection" name="sort_dir" class="form-select"><option value="desc" @selected(request('sort_dir', 'desc') === 'desc')>Descending</option><option value="asc" @selected(request('sort_dir') === 'asc')>Ascending</option></select></div>
+            <div class="cs-filter-actions"><button type="submit" class="cs-apply"><i class="bi bi-search"></i> Apply filters</button><a href="{{ route('supplier.list') }}" class="cs-reset" title="Clear filters" aria-label="Clear filters"><i class="bi bi-arrow-counterclockwise"></i></a></div>
+        </form>
+    </section>
+
+    <section class="cs-directory">
+        <header class="cs-directory-head"><div><h2 class="cs-directory-title">Supplier directory</h2><div class="cs-directory-meta">Showing {{ $supp_key->firstItem() ?? 0 }}–{{ $supp_key->lastItem() ?? 0 }} of {{ number_format($supp_key->total()) }} suppliers</div></div><span class="badge rounded-pill text-bg-light border"><i class="bi bi-grid-3x3-gap-fill text-success me-1"></i>Card view · {{ $supp_key->count() }} shown</span></header>
+        <div class="cs-grid">
+            @forelse($supp_key as $supp)
+                @php
+                    $supplierName = trim((string) ($supp->name ?? '')) ?: 'Unnamed supplier';
+                    $supplierInitial = function_exists('mb_substr') ? mb_substr($supplierName, 0, 1) : substr($supplierName, 0, 1);
+                    $phoneLink = preg_replace('/[^0-9+]/', '', (string) ($supp->phone ?? ''));
+                @endphp
+                <article class="cs-card">
+                    <header class="cs-card-head"><span class="cs-avatar">{{ strtoupper($supplierInitial ?: 'S') }}</span><div class="cs-card-title-wrap"><h3 class="cs-name">{{ $supplierName }}</h3><div class="cs-id">SUP-{{ str_pad((string) $supp->supplier_id, 4, '0', STR_PAD_LEFT) }}</div></div></header>
+                    <div class="cs-card-body">
+                        @if($supp->phone)<div class="cs-info"><i class="bi bi-telephone"></i><a href="tel:{{ $phoneLink }}">{{ $supp->phone }}</a></div>@else<div class="cs-info muted"><i class="bi bi-telephone"></i><span>No phone number</span></div>@endif
+                        @if($supp->email)<div class="cs-info"><i class="bi bi-envelope"></i><a href="mailto:{{ $supp->email }}">{{ $supp->email }}</a></div>@else<div class="cs-info muted"><i class="bi bi-envelope"></i><span>No email address</span></div>@endif
+                        <div class="cs-info"><i class="bi bi-geo-alt-fill"></i><span>{{ $supp->address ?: 'Location not provided' }}</span></div>
+                    </div>
+                    <footer class="cs-card-footer">
+                        <span class="cs-record-type"><i class="bi bi-box-seam"></i> Supply partner</span>
+                        <div class="cs-card-actions"><a href="{{ route('supplier.edit', $supp->supplier_id) }}" class="cs-action" title="Edit supplier"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <form action="{{ route('supplier.delete', $supp->supplier_id) }}" method="POST" class="cs-delete-form" onsubmit="return confirm('Delete this supplier? This is only possible when the supplier is not linked to products or purchase history.')">
+                                @csrf @method('DELETE')<button type="submit" class="cs-action danger" title="Delete supplier"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </div>
+                    </footer>
+                </article>
+            @empty
+                <div class="cs-empty"><i class="bi bi-buildings"></i>@if(request()->filled('search'))<h3 class="h6 fw-bold mb-2">No suppliers match your search</h3><p class="small mb-3">Try another name, email, phone number or location.</p><a href="{{ route('supplier.list') }}" class="btn btn-cc-light btn-sm">Clear search</a>@else<h3 class="h6 fw-bold mb-2">No suppliers added yet</h3><p class="small mb-3">Add your first supplier to organize purchasing contacts.</p><a href="{{ route('supplier.create') }}" class="cs-add"><i class="bi bi-plus-lg"></i> Add first supplier</a>@endif</div>
+            @endforelse
+        </div>
+        @if($supp_key->hasPages())<footer class="cs-pagination"><span class="small text-muted">Page {{ $supp_key->currentPage() }} of {{ max(1, $supp_key->lastPage()) }}</span>{{ $supp_key->links('pagination::simple-bootstrap-5') }}</footer>@endif
+    </section>
+</div>
 @endsection

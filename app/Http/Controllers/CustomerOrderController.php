@@ -351,14 +351,31 @@ class CustomerOrderController extends Controller
                     ->keyBy('product_id');
 
                 $subtotal = 0.0;
+                $linePricing = [];
                 foreach ($cart as $productId => $quantity) {
                     $product = $products->get((int) $productId);
                     $quantity = (int) $quantity;
                     if (! $product || $quantity < 1 || ($product->isStockTracked() && $quantity > (int) $product->qty)) {
                         throw ValidationException::withMessages(['cart' => 'There is not enough stock for '.($product?->product_name ?? 'a selected product').'. Please return to your cart.']);
                     }
+
                     $offer = $activeOffers->get((int) $productId);
-                    $unitPrice = $offer && is_numeric($offer->new_price) ? (float) $offer->new_price : (float) $product->price;
+                    $regularPrice = round((float) $product->price, 2);
+                    $unitPrice = $offer && is_numeric($offer->new_price)
+                        ? round((float) $offer->new_price, 2)
+                        : $regularPrice;
+
+                    // Attribute only a genuine price reduction to the offer. The
+                    // saved line price remains exactly the price used by checkout.
+                    $appliedOffer = $offer && $unitPrice < $regularPrice ? $offer : null;
+                    $linePricing[(int) $productId] = [
+                        'regular_price' => $regularPrice,
+                        'unit_price' => $unitPrice,
+                        'offer' => $appliedOffer,
+                        'offer_discount_amount' => $appliedOffer
+                            ? round(($regularPrice - $unitPrice) * $quantity, 2)
+                            : null,
+                    ];
                     $subtotal += $unitPrice * $quantity;
                 }
 
@@ -395,13 +412,24 @@ class CustomerOrderController extends Controller
 
                 foreach ($cart as $productId => $quantity) {
                     $product = $products->get((int) $productId);
-                    $offer = $activeOffers->get((int) $productId);
+                    $pricing = $linePricing[(int) $productId];
+                    $appliedOffer = $pricing['offer'];
+
                     OrderItem::create([
                         'order_id' => $order->order_id,
                         'product_id' => $product->product_id,
                         'quantity' => (int) $quantity,
-                        'price' => $offer && is_numeric($offer->new_price) ? (float) $offer->new_price : (float) $product->price,
+                        'price' => $pricing['unit_price'],
                         'unit_cost' => (float) $product->cost,
+                        // Immutable offer snapshot: reporting never recalculates
+                        // historical performance from today's offer/product data.
+                        'applied_offer_id' => $appliedOffer?->offer_id,
+                        'applied_offer_product_name' => $appliedOffer ? (string) $product->product_name : null,
+                        'applied_offer_regular_price' => $appliedOffer ? $pricing['regular_price'] : null,
+                        'applied_offer_discount_percent' => $appliedOffer && $pricing['regular_price'] > 0
+                            ? round((($pricing['regular_price'] - $pricing['unit_price']) / $pricing['regular_price']) * 100, 2)
+                            : null,
+                        'applied_offer_discount_amount' => $appliedOffer ? $pricing['offer_discount_amount'] : null,
                     ]);
                 }
 

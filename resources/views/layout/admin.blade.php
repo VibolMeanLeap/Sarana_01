@@ -8,6 +8,17 @@
     @include('partials.locale-bootstrap')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ asset('assets/js/cc-theme-boot.js') }}"></script>
+    <script>
+        /* Apply the saved desktop navigation state before the page paints. */
+        (function () {
+            try {
+                var compact = window.localStorage.getItem('cc-admin-sidebar-mode') === 'compact';
+                document.documentElement.setAttribute('data-admin-sidebar', compact ? 'compact' : 'expanded');
+            } catch (error) {
+                document.documentElement.setAttribute('data-admin-sidebar', 'expanded');
+            }
+        })();
+    </script>
     <title>@yield('page_title', 'Overview') · {{ $shopSettings?->shop_name ?: config('app.name', 'SK Coffee') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -726,6 +737,267 @@
     <link rel="stylesheet" href="{{ asset('assets/css/password-toggle.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/cc-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/cc-theme-interactions.css') }}">
+    <style id="admin-sidebar-compact-mode">
+        :root {
+            --cc-sidebar-expanded: 258px;
+            --cc-sidebar-compact: 76px;
+        }
+
+        .sidebar-collapse-toggle {
+            width: 100%;
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            margin: -12px 0 17px;
+            padding: 9px 12px;
+            border: 1px solid var(--cc-theme-border);
+            border-radius: 11px;
+            background: var(--cc-theme-surface-muted);
+            color: var(--cc-theme-text);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background .18s ease, border-color .18s ease, color .18s ease;
+        }
+
+        .sidebar-collapse-toggle:hover {
+            background: var(--cc-theme-hover);
+            border-color: var(--cc-theme-green);
+            color: var(--cc-theme-green);
+        }
+
+        .sidebar-collapse-toggle:focus-visible {
+            outline: 2px solid var(--cc-theme-green);
+            outline-offset: 3px;
+        }
+
+        .sidebar-collapse-toggle i {
+            width: 20px;
+            flex: 0 0 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        @media (min-width: 992px) {
+            html[data-admin-sidebar="compact"] {
+                --cc-sidebar: var(--cc-sidebar-compact);
+            }
+
+            .sidebar,
+            .main-wrap {
+                transition: width .22s ease, margin-left .22s ease, box-shadow .22s ease;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar {
+                width: var(--cc-sidebar-compact) !important;
+                padding: 24px 9px;
+                overflow-x: hidden;
+            }
+
+            html[data-admin-sidebar="compact"] .main-wrap {
+                margin-left: var(--cc-sidebar-compact) !important;
+            }
+
+            /* Hover or keyboard focus temporarily reveals the full navigation.
+               The content margin stays compact, so the sidebar overlays instead of shifting the page. */
+            html[data-admin-sidebar="compact"] .sidebar:hover,
+            html[data-admin-sidebar="compact"] .sidebar:focus-within {
+                width: var(--cc-sidebar-expanded) !important;
+                padding: 24px 16px;
+                overflow-x: visible;
+                box-shadow: 12px 0 36px rgba(13, 35, 23, .16);
+                z-index: 1045;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .brand {
+                justify-content: center;
+                gap: 0;
+                padding: 2px 0 22px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .brand > span:last-child,
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-label,
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav a > span:not(.nav-action-count),
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-title > span,
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .sidebar-bottom {
+                display: none !important;
+            }
+
+            /* Keep action counts visible as compact notification bubbles. The parent
+               group count summarizes all pending work inside each collapsed group. */
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-toggle {
+                position: relative;
+                overflow: visible;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-end {
+                position: absolute;
+                inset: 0;
+                display: block !important;
+                pointer-events: none;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-action-count {
+                position: absolute;
+                top: -3px;
+                right: -1px;
+                z-index: 5;
+                min-width: 20px;
+                height: 20px;
+                padding: 0 4px;
+                border: 2px solid rgba(255, 255, 255, .96);
+                border-radius: 999px;
+                background: #dc3545;
+                color: #fff;
+                font-size: 9px;
+                font-weight: 900;
+                line-height: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 3px 9px rgba(120, 20, 30, .28);
+                pointer-events: auto;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within)
+            .nav-group-end > .nav-group-chevron,
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within)
+            .nav-group-toggle > .nav-group-chevron {
+                display: none !important;
+            }
+
+            /* Leaf action counts remain visible too when compact icon navigation is
+               opened on touch-first devices. They sit on the upper-right of each icon. */
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav a {
+                position: relative;
+                overflow: visible;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav a > .nav-action-count {
+                position: absolute;
+                top: -3px;
+                right: -1px;
+                z-index: 5;
+                min-width: 19px;
+                height: 19px;
+                padding: 0 4px;
+                margin: 0;
+                border: 2px solid rgba(255, 255, 255, .96);
+                border-radius: 999px;
+                background: #dc3545;
+                color: #fff;
+                font-size: 9px;
+                font-weight: 900;
+                line-height: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 3px 9px rgba(120, 20, 30, .28);
+                pointer-events: none;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .sidebar-collapse-toggle {
+                justify-content: center;
+                width: 48px;
+                min-height: 42px;
+                margin: -10px auto 16px;
+                padding: 9px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .sidebar-collapse-toggle span {
+                display: none;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .sidebar-collapse-toggle i {
+                width: auto;
+                flex-basis: auto;
+                font-size: 19px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav {
+                align-items: center;
+                gap: 5px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav > a {
+                justify-content: center;
+                width: 48px;
+                min-height: 44px;
+                margin: 0 auto;
+                padding: 10px;
+                gap: 0;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .app-nav > a > i {
+                width: auto;
+                margin: 0;
+                font-size: 19px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group {
+                margin: 5px 0;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-toggle {
+                justify-content: center;
+                min-height: 44px;
+                padding: 10px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-title {
+                justify-content: center;
+                gap: 0;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-title > i {
+                width: auto;
+                font-size: 19px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:hover):not(:focus-within) .nav-group-items {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar-collapse-toggle {
+                display: none !important;
+            }
+        }
+
+        /* Touch-first wide tablets can still open a group and use its icon-only child links. */
+        @media (min-width: 992px) and (hover: none) {
+            html[data-admin-sidebar="compact"] .sidebar:not(:focus-within) .nav-group[open] > .nav-group-items {
+                display: flex !important;
+                margin: 2px auto 7px;
+                padding: 3px 0;
+                border-left: 0;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:focus-within) .nav-group[open] > .nav-group-items a {
+                justify-content: center;
+                width: 42px;
+                min-height: 40px;
+                margin: 0 auto;
+                padding: 8px;
+            }
+
+            html[data-admin-sidebar="compact"] .sidebar:not(:focus-within) .nav-group[open] > .nav-group-items a > i {
+                width: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sidebar,
+            .main-wrap,
+            .sidebar-collapse-toggle {
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
 
 <body data-admin-updates-url="{{ route('admin.operations.updates') }}"
@@ -746,6 +1018,12 @@
                 <span><span class="brand-name d-block">{{ $shopSettings?->shop_name ?: 'SK Coffee' }}</span><span
                         class="brand-caption">Management workspace</span></span>
             </a>
+            <button type="button" class="sidebar-collapse-toggle" id="sidebarCollapseButton"
+                aria-controls="appSidebar" aria-pressed="false" aria-label="Collapse sidebar"
+                title="Collapse sidebar">
+                <i class="bi bi-layout-sidebar-inset" data-sidebar-collapse-icon aria-hidden="true"></i>
+                <span data-sidebar-collapse-label>Collapse sidebar</span>
+            </button>
             @php
                 $catalogNavActive = request()->is('admin/product', 'admin/product/*', 'products*', 'admin/category*', 'categories*', 'admin/offer*');
                 $customerNavActive = request()->is('admin/user*', 'admin/customer-service*', 'admin/reviews*');
@@ -1024,6 +1302,52 @@
                 if (result.isConfirmed) window.location.href = url;
             });
         };
+    </script>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const sidebar = document.getElementById('appSidebar');
+            const toggle = document.getElementById('sidebarCollapseButton');
+            const toggleIcon = toggle?.querySelector('[data-sidebar-collapse-icon]');
+            const toggleLabel = toggle?.querySelector('[data-sidebar-collapse-label]');
+            const storageKey = 'cc-admin-sidebar-mode';
+
+            const isCompact = () => root.getAttribute('data-admin-sidebar') === 'compact';
+            const applyMode = (compact, persist = true) => {
+                root.setAttribute('data-admin-sidebar', compact ? 'compact' : 'expanded');
+                if (toggle) {
+                    const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
+                    toggle.setAttribute('aria-pressed', compact ? 'true' : 'false');
+                    toggle.setAttribute('aria-label', label);
+                    toggle.title = label;
+                }
+                if (toggleLabel) toggleLabel.textContent = compact ? 'Expand sidebar' : 'Collapse sidebar';
+                if (toggleIcon) {
+                    toggleIcon.classList.toggle('bi-layout-sidebar', compact);
+                    toggleIcon.classList.toggle('bi-layout-sidebar-inset', !compact);
+                }
+                if (persist) {
+                    try { window.localStorage.setItem(storageKey, compact ? 'compact' : 'expanded'); }
+                    catch (error) { /* The current-page preference still works without storage. */ }
+                }
+            };
+
+            let initialCompact = root.getAttribute('data-admin-sidebar') === 'compact';
+            try { initialCompact = window.localStorage.getItem(storageKey) === 'compact'; }
+            catch (error) { /* Keep the state applied by the head bootstrap. */ }
+            applyMode(initialCompact, false);
+
+            toggle?.addEventListener('click', () => applyMode(!isCompact()));
+
+            /* Native tooltips remain available for icon-only navigation. */
+            sidebar?.querySelectorAll('.app-nav a, .nav-group-toggle').forEach((item) => {
+                const labelNode = item.matches('a')
+                    ? item.querySelector(':scope > span:not(.nav-action-count)')
+                    : item.querySelector('.nav-group-title > span');
+                const label = (labelNode?.textContent || item.textContent || '').replace(/\s+/g, ' ').trim();
+                if (label && !item.hasAttribute('title')) item.setAttribute('title', label);
+            });
+        })();
     </script>
     <script>
         (() => {
