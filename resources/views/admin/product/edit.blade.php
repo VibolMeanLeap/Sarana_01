@@ -91,6 +91,17 @@
         color: #374151;
         margin-bottom: 6px;
     }
+    .prod-form-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+    .prod-form-label-row .prod-form-label {
+        margin-bottom: 0;
+    }
+    /* Quick-add buttons use the same Bootstrap success-pill style as Purchase. */
     .prod-form-control {
         width: 100%;
         border: 1px solid #e5e7eb;
@@ -203,7 +214,10 @@
 
                 <div class="prod-form-row">
                     <div class="prod-form-group">
-                        <label for="category_id" class="prod-form-label">Category</label>
+                        <div class="prod-form-label-row">
+                            <label for="category_id" class="prod-form-label">Category</label>
+                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#quickAddCategoryModal"><i class="bi bi-plus-circle me-1"></i> Quick add</button>
+                        </div>
                         <select name="category_id" id="category_id" class="prod-form-control" required>
                             <option value="">Select Category</option>
                             @foreach($categories as $category)
@@ -215,7 +229,10 @@
                     </div>
 
                     <div class="prod-form-group">
-                        <label for="supplier_id" class="prod-form-label">Supplier</label>
+                        <div class="prod-form-label-row">
+                            <label for="supplier_id" class="prod-form-label">Supplier</label>
+                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#quickAddSupplierModal"><i class="bi bi-plus-circle me-1"></i> Quick add</button>
+                        </div>
                         <select name="supplier_id" id="supplier_id" class="prod-form-control" data-optional>
                         <option value="">Select Supplier</option>
                             @foreach($suppliers as $supplier)
@@ -296,5 +313,7 @@
 
 </div>
 
+
+    @include('admin.product.partials.quick-add-modals')
 
 @endsection

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Supplier;
+use Illuminate\Support\Facades\Auth;
 class Product extends Model
 {
     use HasFactory;
@@ -36,6 +37,41 @@ class Product extends Model
         'qty'   => 'integer',
         'cost'  => 'decimal:2',
     ];
+
+    /**
+     * Keep price history centralised on the Product model so prices are audited
+     * whether a product is created from the catalogue form, POS quick-add, or
+     * another Eloquent-based workflow. Stock-only saves are ignored.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Product $product) {
+            $product->recordPriceHistory('selling_price', null, $product->price, 'created');
+            $product->recordPriceHistory('unit_cost', null, $product->cost, 'created');
+        });
+
+        static::updated(function (Product $product) {
+            if ($product->wasChanged('price')) {
+                $product->recordPriceHistory('selling_price', $product->getOriginal('price'), $product->price, 'updated');
+            }
+
+            if ($product->wasChanged('cost')) {
+                $product->recordPriceHistory('unit_cost', $product->getOriginal('cost'), $product->cost, 'updated');
+            }
+        });
+    }
+
+    private function recordPriceHistory(string $priceType, $previousPrice, $newPrice, string $changeType): void
+    {
+        ProductPriceHistory::create([
+            'product_id' => $this->product_id,
+            'price_type' => $priceType,
+            'previous_price' => $previousPrice,
+            'new_price' => $newPrice,
+            'change_type' => $changeType,
+            'changed_by' => Auth::id(),
+        ]);
+    }
 
     /**
      * Adjust the FK / model names below if your Category / Supplier

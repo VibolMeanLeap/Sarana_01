@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Product;
 use App\Models\Offer;
+use App\Models\Product;
+use App\Models\ProductPriceHistory;
 use App\Models\Supplier;
 use App\Support\SecurePublicImageUpload;
 use Illuminate\Http\Request;
@@ -46,6 +47,7 @@ class ProductController extends Controller
             ->withQueryString();
 
         $categories = Category::orderBy('category_name')->get();
+
         return view('admin.product', compact('products', 'categories'));
     }
 
@@ -53,6 +55,7 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('category_name')->get();
         $suppliers = Supplier::orderBy('name')->get();
+
         return view('admin.product.create', compact('categories', 'suppliers'));
     }
 
@@ -81,8 +84,12 @@ class ProductController extends Controller
         }
 
         try {
-            $product = DB::transaction(fn () => Product::create($validated), 3);
-        } catch (\Throwable $exception) {
+            $product = DB::transaction(function () use ($validated) {
+                $product = Product::create($validated);
+
+                return $product;
+            }, 3);
+        } catch (Throwable $exception) {
             SecurePublicImageUpload::delete('images', $imageName);
             throw $exception;
         }
@@ -95,6 +102,7 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
         $categories = Category::orderBy('category_name')->get();
         $suppliers = Supplier::orderBy('name')->get();
+
         return view('admin.product.edit', compact('product', 'categories', 'suppliers'));
     }
 
@@ -154,12 +162,14 @@ class ProductController extends Controller
 
             if ($saved === false) {
                 SecurePublicImageUpload::delete('images', $newImageName);
+
                 return back()->withInput()->withErrors([
                     'product_type' => 'Product type cannot be changed when stock remains or sales, purchases, or stock movements exist. Preserve the inventory history and create a new product with the correct type.',
                 ]);
             }
         } catch (Throwable $exception) {
             SecurePublicImageUpload::delete('images', $newImageName);
+
             return back()->withInput()->with('error', 'Product update failed. Your inventory quantity was not changed.');
         }
 
@@ -168,6 +178,19 @@ class ProductController extends Controller
         }
 
         return redirect()->route('products.index')->with('success', 'Product details updated. Inventory quantity remains controlled by Purchases and Inventory Adjustments.');
+    }
+
+    public function priceHistory($id)
+    {
+        $product = Product::with(['category', 'supplier'])->findOrFail($id);
+        $history = ProductPriceHistory::with('changedBy')
+            ->where('product_id', $product->product_id)
+            ->orderByDesc('changed_at')
+            ->orderByDesc('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('admin.product.price-history', compact('product', 'history'));
     }
 
     public function destroy($id)
@@ -185,7 +208,11 @@ class ProductController extends Controller
         if ($product->image && file_exists(public_path('images/'.$product->image))) {
             @unlink(public_path('images/'.$product->image));
         }
-        $product->delete();
+
+        DB::transaction(function () use ($product) {
+            ProductPriceHistory::where('product_id', $product->product_id)->delete();
+            $product->delete();
+        }, 3);
 
         return redirect()->route('products.index')->with('success', 'Product deleted successfully.');
     }

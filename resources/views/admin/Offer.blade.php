@@ -14,6 +14,7 @@
 .offer-item-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .offer-item-name{margin:0;color:#203b2b;font-size:14px;font-weight:850;line-height:1.4;overflow-wrap:anywhere}
 .offer-item-product-id{margin-top:3px;color:#87948b;font-size:10px}
+.offer-channel-pill{display:inline-flex;margin-top:6px;padding:4px 7px;border-radius:999px;background:#edf6ef;color:#236b45;font-size:9px;font-weight:850;letter-spacing:.02em}
 .offer-item-status{flex:0 0 auto;display:inline-flex;align-items:center;padding:5px 8px;border-radius:999px;font-size:9px;font-weight:850}
 .offer-item-status.active{background:#e4f4e8;color:#237247}
 .offer-item-status.upcoming{background:#fff5df;color:#91651b}
@@ -70,6 +71,7 @@ html[data-cc-theme="dark"] .offer-admin-page #offerPerformanceFilters {backgroun
 html[data-cc-theme="dark"] .offer-admin-page .offer-item-visual {background:linear-gradient(145deg,#26392c,#1d3024);border-color:#3b5042;}
 html[data-cc-theme="dark"] .offer-admin-page .offer-item-number {background:#17251ddd;border-color:#405848;color:#c2d4c8;}
 html[data-cc-theme="dark"] .offer-admin-page .offer-item-product-id,
+html[data-cc-theme="dark"] .offer-admin-page .offer-channel-pill {background:#263d2d;color:#a9e0bb;}
 html[data-cc-theme="dark"] .offer-admin-page .offer-item-price-label,
 html[data-cc-theme="dark"] .offer-admin-page .offer-item-regular,
 html[data-cc-theme="dark"] .offer-admin-page .offer-performance-muted,
@@ -99,7 +101,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
         <div>
             <div class="small fw-bold text-uppercase text-success mb-1" style="letter-spacing:.12em">Marketing studio</div>
             <h1 class="h3 fw-bold mb-1">Offers & promotions</h1>
-            <p class="text-muted mb-0">Create a discount once. Your live promotion appears automatically in the website shop.</p>
+            <p class="text-muted mb-0">Create a discount once and choose whether it applies to the website only or both the website and POS.</p>
         </div>
         <a href="{{ route('offer.create') }}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
             <i class="bi bi-stars me-2"></i>Create new offer
@@ -196,6 +198,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
                             <div class="min-w-0">
                                 <h3 class="offer-item-name">{{ $product->product_name ?? 'Product removed' }}</h3>
                                 <div class="offer-item-product-id">{{ $product?->category?->category_name ?? 'Uncategorised' }}</div>
+                                <span class="offer-channel-pill"><i class="bi bi-{{ ($offer->application_scope ?? 'website') === 'both' ? 'globe2' : 'globe' }} me-1"></i>{{ ($offer->application_scope ?? 'website') === 'both' ? 'WEBSITE + POS' : 'WEBSITE ONLY' }}</span>
                             </div>
                             <span class="offer-item-status {{ in_array($statusKey, ['active', 'upcoming', 'expired'], true) ? $statusKey : 'expired' }}">{{ $offer->display_status }}</span>
                         </div>
@@ -220,7 +223,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
                 <div class="offer-card-empty">
                     <div class="text-success mb-2"><i class="bi bi-megaphone fs-1"></i></div>
                     <h3 class="h6 fw-bold">No offers yet</h3>
-                    <p class="small text-muted mb-3">Create your first promotion and it will appear in the website shop during its scheduled dates.</p>
+                    <p class="small text-muted mb-3">Create your first promotion and choose whether it applies to the website only or both sales channels.</p>
                     <a href="{{ route('offer.create') }}" class="btn btn-success rounded-pill px-4">Create first offer</a>
                 </div>
             @endforelse

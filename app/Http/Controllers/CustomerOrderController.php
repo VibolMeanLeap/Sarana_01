@@ -82,6 +82,7 @@ class CustomerOrderController extends Controller
             ->get();
 
         $offers = Offer::query()
+            ->forWebsite()
             ->with('product')
             ->activeNow()
             ->whereHas('product', fn ($query) => $query
@@ -121,7 +122,7 @@ class CustomerOrderController extends Controller
             ->where('product_id', $productId)
             ->firstOrFail();
 
-        $offer = Offer::query()->activeNow()->where('product_id', $product->product_id)->first();
+        $offer = Offer::query()->forWebsite()->activeNow()->where('product_id', $product->product_id)->first();
         $relatedProducts = Product::query()
             ->with('category')
             ->where('status', 'Active')
@@ -131,7 +132,7 @@ class CustomerOrderController extends Controller
             ->inRandomOrder()
             ->limit(4)
             ->get();
-        $relatedOffers = Offer::query()->activeNow()->whereIn('product_id', $relatedProducts->pluck('product_id'))->get()->keyBy('product_id');
+        $relatedOffers = Offer::query()->forWebsite()->activeNow()->whereIn('product_id', $relatedProducts->pluck('product_id'))->get()->keyBy('product_id');
 
         return view('website.product-detail', compact('product', 'offer', 'relatedProducts', 'relatedOffers'));
     }
@@ -344,6 +345,7 @@ class CustomerOrderController extends Controller
                 }
 
                 $activeOffers = Offer::query()
+                    ->forWebsite()
                     ->activeNow()
                     ->whereIn('product_id', $productIds)
                     ->lockForUpdate()
@@ -740,6 +742,7 @@ class CustomerOrderController extends Controller
         }
 
         $activeOffers = Offer::query()
+            ->forWebsite()
             ->activeNow()
             ->whereIn('product_id', array_keys($cart))
             ->get()

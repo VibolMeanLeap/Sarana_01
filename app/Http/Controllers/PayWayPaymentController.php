@@ -104,9 +104,15 @@ class PayWayPaymentController extends Controller
                 ->with('error', 'This payment has not been verified yet.');
         }
 
-        $payment->loadMissing(['order.customer', 'order.orderItems.product', 'order.orderType', 'order.paymentMethod']);
+        $payment->loadMissing(['order']);
+        abort_unless($payment->order && ($payment->order->order_source ?? '') === 'pos', 404);
 
-        return view('pos.payments.success', compact('payment'));
+        // The payment has been verified by the server-side ABA status check.
+        // Return to the POS and open the same reusable receipt modal used for
+        // cash/COD orders, so KHQR uses exactly the same order-aware receipt UI.
+        return redirect()->route('pos.dashboard')
+            ->with('success', 'Payment for POS order #'.$payment->order_id.' was verified by ABA.')
+            ->with('pos_receipt_order_id', (int) $payment->order_id);
     }
 
     /** Poll and verify a staff POS payment against ABA Check Transaction API. */

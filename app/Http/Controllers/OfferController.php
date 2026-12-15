@@ -65,14 +65,14 @@ class OfferController extends Controller
     }
 
     /**
-     * Website-only promotion analytics. Sales are attributed from immutable
+     * Website and POS promotion analytics. Sales are attributed from immutable
      * order-item snapshots, never inferred from when an order happened.
      */
     private function performanceIndex(Request $request)
     {
         // Use the same shared date presets as the other administrator reports.
         // Preserve the existing Offer Performance default: All time until a preset is chosen.
-        // The selected range is applied to the website order date, not offer schedule dates.
+        // The selected range is applied to each order's date, not offer schedule dates.
         if (! $request->filled('date_preset')
             && ! $request->filled('performance_from')
             && ! $request->filled('performance_to')) {
@@ -81,17 +81,22 @@ class OfferController extends Controller
         $dateFilter = AdminDateFilter::resolve($request, 'performance_from', 'performance_to');
         $filters = $request->validate([
             'performance_offer_id' => ['nullable', 'integer', 'exists:offers,offer_id'],
+            'performance_channel' => ['nullable', 'in:all,website,pos'],
         ]);
 
         $from = $dateFilter['from'];
         $to = $dateFilter['to'];
         $selectedOfferId = isset($filters['performance_offer_id']) ? (int) $filters['performance_offer_id'] : null;
+        $selectedChannel = $filters['performance_channel'] ?? 'all';
 
-        $makeBaseQuery = function () use ($from, $to, $selectedOfferId) {
+        $makeBaseQuery = function () use ($from, $to, $selectedOfferId, $selectedChannel) {
             return DB::table('order_items as oi')
                 ->join('orders as o', 'o.order_id', '=', 'oi.order_id')
-                ->where('o.order_source', 'website')
-                ->where('o.order_status', '<>', 'cancelled')
+                ->whereIn('o.order_source', ['website', 'pos'])
+                ->when($selectedChannel !== 'all', fn ($query) => $query->where('o.order_source', $selectedChannel))
+                ->where(function ($query): void {
+                    $query->whereNull('o.order_status')->orWhere('o.order_status', '<>', 'cancelled');
+                })
                 ->whereNotNull('oi.applied_offer_id')
                 ->when($from, fn ($query) => $query->whereDate('o.order_date', '>=', $from))
                 ->when($to, fn ($query) => $query->whereDate('o.order_date', '<=', $to))
@@ -137,10 +142,63 @@ class OfferController extends Controller
             ->get()
             ->keyBy('applied_offer_id');
 
+        // Keep channel attribution visible while using the same immutable order-item snapshots.
+        $paidByOfferChannel = (clone $paidQuery)
+            ->selectRaw('oi.applied_offer_id, LOWER(o.order_source) AS source_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity), 0) AS unit_count')
+            ->groupBy('oi.applied_offer_id', 'source_name')
+            ->get()
+            ->groupBy('applied_offer_id');
+
+        $pendingByOfferChannel = (clone $pendingQuery)
+            ->selectRaw('oi.applied_offer_id, LOWER(o.order_source) AS source_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity), 0) AS unit_count')
+            ->groupBy('oi.applied_offer_id', 'source_name')
+            ->get()
+            ->groupBy('applied_offer_id');
+
+        $paidByChannel = (clone $paidQuery)
+            ->selectRaw('LOWER(o.order_source) AS source_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity), 0) AS unit_count, COALESCE(SUM(COALESCE(oi.applied_offer_regular_price, oi.price) * oi.quantity), 0) AS gross_sales, COALESCE(SUM(oi.applied_offer_discount_amount), 0) AS discount_given, COALESCE(SUM(oi.price * oi.quantity), 0) AS net_sales')
+            ->groupBy('source_name')
+            ->get()
+            ->keyBy('source_name');
+
+        $pendingByChannel = (clone $pendingQuery)
+            ->selectRaw('LOWER(o.order_source) AS source_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity), 0) AS unit_count')
+            ->groupBy('source_name')
+            ->get()
+            ->keyBy('source_name');
+
+        $channelPerformance = collect(['website' => 'Website', 'pos' => 'POS'])->map(function (string $label, string $source) use ($paidByChannel, $pendingByChannel) {
+            $paid = $paidByChannel->get($source);
+            $pending = $pendingByChannel->get($source);
+            return [
+                'source' => $source,
+                'label' => $label,
+                'order_count' => (int) ($paid->order_count ?? 0),
+                'unit_count' => (int) ($paid->unit_count ?? 0),
+                'gross_sales' => (float) ($paid->gross_sales ?? 0),
+                'discount_given' => (float) ($paid->discount_given ?? 0),
+                'net_sales' => (float) ($paid->net_sales ?? 0),
+                'pending_order_count' => (int) ($pending->order_count ?? 0),
+            ];
+        })->values();
+
+        // The channel filter is applied to the source queries above. Keep the
+        // breakdown compact and consistent with the selected report scope.
+        if ($selectedChannel !== 'all') {
+            $channelPerformance = $channelPerformance->where('source', $selectedChannel)->values();
+        }
+
         $offers = Offer::with(['product', 'product.category'])->orderByDesc('offer_id')->get();
-        $offerPerformance = $offers->map(function (Offer $offer) use ($paidByOffer, $pendingByOffer) {
+        $offerPerformance = $offers->map(function (Offer $offer) use ($paidByOffer, $pendingByOffer, $paidByOfferChannel, $pendingByOfferChannel) {
             $paid = $paidByOffer->get($offer->offer_id);
             $pending = $pendingByOffer->get($offer->offer_id);
+            $paidChannels = $paidByOfferChannel->get($offer->offer_id, collect())->keyBy('source_name');
+            $pendingChannels = $pendingByOfferChannel->get($offer->offer_id, collect())->keyBy('source_name');
+            $websitePaid = $paidChannels->get('website');
+            $posPaid = $paidChannels->get('pos');
+            $websitePending = $pendingChannels->get('website');
+            $posPending = $pendingChannels->get('pos');
+
             $offer->performance = [
                 'product_name' => $paid->product_name ?? $offer->product?->product_name ?? 'Product removed',
                 'order_count' => (int) ($paid->order_count ?? 0),
@@ -150,6 +208,12 @@ class OfferController extends Controller
                 'net_sales' => (float) ($paid->net_sales ?? 0),
                 'pending_order_count' => (int) ($pending->order_count ?? 0),
                 'pending_unit_count' => (int) ($pending->unit_count ?? 0),
+                'website_order_count' => (int) ($websitePaid->order_count ?? 0),
+                'website_unit_count' => (int) ($websitePaid->unit_count ?? 0),
+                'pos_order_count' => (int) ($posPaid->order_count ?? 0),
+                'pos_unit_count' => (int) ($posPaid->unit_count ?? 0),
+                'website_pending_order_count' => (int) ($websitePending->order_count ?? 0),
+                'pos_pending_order_count' => (int) ($posPending->order_count ?? 0),
             ];
             return $offer;
         });
@@ -165,6 +229,14 @@ class OfferController extends Controller
             $archived->offer_id = (int) $offerId;
             $archived->discount = $paid->discount_percent;
             $archived->product = null;
+            $archivedPaidChannels = $paidByOfferChannel->get($offerId, collect())->keyBy('source_name');
+            $archivedPendingChannels = $pendingByOfferChannel->get($offerId, collect())->keyBy('source_name');
+            $archivedWebsitePaid = $archivedPaidChannels->get('website');
+            $archivedPosPaid = $archivedPaidChannels->get('pos');
+            $archivedWebsitePending = $archivedPendingChannels->get('website');
+            $archivedPosPending = $archivedPendingChannels->get('pos');
+            $archivedPendingTotals = $pendingByOffer->get($offerId);
+            $archived->application_scope = null;
             $archived->performance = [
                 'product_name' => $paid->product_name ?: 'Archived offer product',
                 'order_count' => (int) $paid->order_count,
@@ -172,8 +244,14 @@ class OfferController extends Controller
                 'gross_sales' => (float) $paid->gross_sales,
                 'discount_given' => (float) $paid->discount_given,
                 'net_sales' => (float) $paid->net_sales,
-                'pending_order_count' => (int) ($pendingByOffer->get($offerId)->order_count ?? 0),
-                'pending_unit_count' => (int) ($pendingByOffer->get($offerId)->unit_count ?? 0),
+                'pending_order_count' => (int) ($archivedPendingTotals->order_count ?? 0),
+                'pending_unit_count' => (int) ($archivedPendingTotals->unit_count ?? 0),
+                'website_order_count' => (int) ($archivedWebsitePaid->order_count ?? 0),
+                'website_unit_count' => (int) ($archivedWebsitePaid->unit_count ?? 0),
+                'pos_order_count' => (int) ($archivedPosPaid->order_count ?? 0),
+                'pos_unit_count' => (int) ($archivedPosPaid->unit_count ?? 0),
+                'website_pending_order_count' => (int) ($archivedWebsitePending->order_count ?? 0),
+                'pos_pending_order_count' => (int) ($archivedPosPending->order_count ?? 0),
             ];
             $archived->is_archived_performance_row = true;
             $offerPerformance->push($archived);
@@ -182,7 +260,7 @@ class OfferController extends Controller
         $transactions = (clone $paidQuery)
             ->leftJoin('customer as c', 'c.customer_id', '=', 'o.customer_id')
             ->select([
-                'o.order_id', 'o.order_date', 'o.order_status', 'o.payment_status',
+                'o.order_id', 'o.order_date', 'o.order_status', 'o.payment_status', 'o.order_source',
                 'c.name as customer_name',
                 'oi.order_item_id', 'oi.applied_offer_id', 'oi.applied_offer_product_name',
                 'oi.quantity', 'oi.price', 'oi.applied_offer_regular_price',
@@ -200,7 +278,7 @@ class OfferController extends Controller
         // performance route, regardless of stale view variables or caches.
         return view('admin.offer-performance', compact(
             'offers', 'offerPerformance', 'paidTotals', 'pendingTotals',
-            'transactions', 'from', 'to', 'selectedOfferId', 'dateFilter'
+            'transactions', 'from', 'to', 'selectedOfferId', 'selectedChannel', 'dateFilter', 'channelPerformance'
         ));
     }
 
@@ -219,8 +297,9 @@ class OfferController extends Controller
         $validated = $this->validatedOffer($request);
         Offer::create($validated);
 
+        $destination = $validated['application_scope'] === 'both' ? 'website shop and POS' : 'website shop';
         return redirect()->route('offer.list')
-            ->with('success', 'Offer created. It will appear automatically in the website shop during its scheduled dates.');
+            ->with('success', 'Offer created. It will apply to the '.$destination.' during its scheduled dates.');
     }
 
     public function edit($id)
@@ -239,14 +318,15 @@ class OfferController extends Controller
         $hasRecordedSales = DB::table('order_items')->where('applied_offer_id', $offer->offer_id)->exists();
         if ($hasRecordedSales && (int) $validated['product_id'] !== (int) $offer->product_id) {
             throw ValidationException::withMessages([
-                'product_id' => 'This offer already has website order history. Its product cannot be changed because that would make the historical performance report misleading. Create a new offer for a different product.',
+                'product_id' => 'This offer already has sales-channel order history. Its product cannot be changed because that would make the historical performance report misleading. Create a new offer for a different product.',
             ]);
         }
 
         $offer->update($validated);
 
+        $destination = $validated['application_scope'] === 'both' ? 'website and POS' : 'website only';
         return redirect()->route('offer.list')
-            ->with('success', 'Offer updated successfully. The website banner and discounted price will use the new details.');
+            ->with('success', 'Offer updated successfully. It now applies to '.$destination.' during its scheduled dates.');
     }
 
     public function destroy($id)
@@ -254,7 +334,7 @@ class OfferController extends Controller
         $offer = Offer::findOrFail($id);
         $hasRecordedSales = DB::table('order_items')->where('applied_offer_id', $offer->offer_id)->exists();
         if ($hasRecordedSales) {
-            return redirect()->route('offer.list')->with('error', 'This offer has recorded website orders and cannot be deleted. Set its end date in the past to stop the promotion while keeping its performance history.');
+            return redirect()->route('offer.list')->with('error', 'This offer has recorded sales-channel orders and cannot be deleted. Set its end date in the past to stop the promotion while keeping its performance history.');
         }
 
         $offer->delete();
@@ -271,6 +351,7 @@ class OfferController extends Controller
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:product,product_id'],
             'discount' => ['required', 'numeric', 'gt:0', 'lt:100'],
+            'application_scope' => ['required', 'in:website,both'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
         ]);
@@ -305,6 +386,7 @@ class OfferController extends Controller
             'product_id' => $product->product_id,
             'discount' => round($discount, 2),
             'new_price' => $newPrice,
+            'application_scope' => $validated['application_scope'],
             // Keep the whole final day eligible. A DATE input saved directly into DATETIME
             // would otherwise expire at 00:00 at the start of the selected end date.
             'start_date' => $start->format('Y-m-d H:i:s'),

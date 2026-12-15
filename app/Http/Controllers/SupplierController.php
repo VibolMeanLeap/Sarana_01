@@ -48,6 +48,24 @@ class SupplierController extends Controller
         return view('admin.crud_supp.create');
     }
 
+    /** Store a supplier quickly from the product form. Contact details are optional here. */
+    public function quickStore(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|min:2|max:255',
+            'email' => 'nullable|email|max:255|unique:suppliers,email',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string|max:255',
+        ]);
+
+        $supplier = Supplier::create($validated);
+
+        return response()->json([
+            'id' => $supplier->supplier_id,
+            'name' => $supplier->name,
+        ], 201);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

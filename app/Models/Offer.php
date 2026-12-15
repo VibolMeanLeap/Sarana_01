@@ -15,6 +15,7 @@ class Offer extends Model
         'product_id',
         'discount',
         'new_price',
+        'application_scope',
         'start_date',
         'end_date',
     ];
@@ -34,6 +35,16 @@ class Offer extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class, 'applied_offer_id', 'offer_id');
+    }
+
+    public function scopeForWebsite(Builder $query): Builder
+    {
+        return $query->whereIn('application_scope', ['website', 'both']);
+    }
+
+    public function scopeForPos(Builder $query): Builder
+    {
+        return $query->where('application_scope', 'both');
     }
 
     public function scopeActiveNow(Builder $query): Builder

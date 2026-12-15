@@ -26,9 +26,15 @@ class BackupController extends Controller
         try {
             $backup = $backups->create('manual');
 
+            $backupNotice = '';
+            $missingMigrationNames = $backup['missing_migration_names'] ?? [];
+            if ($missingMigrationNames !== []) {
+                $backupNotice = ' Warning: '.count($missingMigrationNames).' already-applied migration source file(s) are missing from database/migrations. The full database snapshot was still saved; these historical migrations will not be replayed during restore. Recover the original source files from version control or an older project copy when possible.';
+            }
+
             return redirect()->route('admin.backups.index')->with(
                 'success',
-                'Backup created successfully: '.$backup['filename'].' ('.$this->humanSize($backup['size']).').'
+                'Backup created successfully: '.$backup['filename'].' ('.$this->humanSize($backup['size']).').'.$backupNotice
             );
         } catch (Throwable $exception) {
             Log::error('Manual backup failed.', ['error' => $exception->getMessage()]);
@@ -61,9 +67,21 @@ class BackupController extends Controller
                 'safety_backup' => $result['safety_backup'],
             ]);
 
+            $restoreDetails = '';
+            if (($result['applied_migrations'] ?? 0) > 0) {
+                $restoreDetails .= ' Applied '.(int) $result['applied_migrations'].' migration(s) introduced after the selected backup.';
+            }
+            if (($result['legacy_backup'] ?? false) === true) {
+                $restoreDetails .= ' This was a legacy archive; its migration history was checked from database.sql and no unverified migrations were replayed.';
+            }
+            $missingMigrationSources = $result['missing_applied_migration_sources'] ?? [];
+            if ($missingMigrationSources !== []) {
+                $restoreDetails .= ' Warning: '.count($missingMigrationSources).' already-applied migration source file(s) are absent from the current project. Their schema is restored from database.sql and they were not replayed. Recover the original files when possible.';
+            }
+
             return redirect()->route('admin.backups.index')->with(
                 'success',
-                'Restore completed. A safety backup of the previous data was saved as '.$result['safety_backup'].'.'
+                'Restore completed. A safety backup of the previous data was saved as '.$result['safety_backup'].'.'.$restoreDetails
             );
         } catch (Throwable $exception) {
             Log::error('Backup restore failed.', [
@@ -94,9 +112,21 @@ class BackupController extends Controller
                 'safety_backup' => $result['safety_backup'],
             ]);
 
+            $restoreDetails = '';
+            if (($result['applied_migrations'] ?? 0) > 0) {
+                $restoreDetails .= ' Applied '.(int) $result['applied_migrations'].' migration(s) introduced after the selected backup.';
+            }
+            if (($result['legacy_backup'] ?? false) === true) {
+                $restoreDetails .= ' This was a legacy archive; its migration history was checked from database.sql and no unverified migrations were replayed.';
+            }
+            $missingMigrationSources = $result['missing_applied_migration_sources'] ?? [];
+            if ($missingMigrationSources !== []) {
+                $restoreDetails .= ' Warning: '.count($missingMigrationSources).' already-applied migration source file(s) are absent from the current project. Their schema is restored from database.sql and they were not replayed. Recover the original files when possible.';
+            }
+
             return redirect()->route('admin.backups.index')->with(
                 'success',
-                'Uploaded backup restored successfully. A safety backup of the previous data was saved as '.$result['safety_backup'].'.'
+                'Uploaded backup restored successfully. A safety backup of the previous data was saved as '.$result['safety_backup'].'.'.$restoreDetails
             );
         } catch (Throwable $exception) {
             Log::error('Uploaded backup restore failed.', [

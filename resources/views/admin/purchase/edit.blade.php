@@ -14,7 +14,21 @@
     <div class="row g-3"><div class="col-12 col-xl-8"><section class="cc-p-form-card"><div class="cc-p-form-card-head"><span class="cc-p-form-icon"><i class="bi bi-pencil-square"></i></span><div><h2>Purchase details</h2><p>Changes will reverse the old quantity and apply the updated purchase.</p></div></div>
         <form action="{{ route('purchase.update', $purchase->purchase_id) }}" method="POST" enctype="multipart/form-data">@csrf @method('PUT')
             <div class="cc-p-form-body"><div class="row g-3">
-                <div class="col-12 col-md-6"><label for="supplier_id" class="form-label">SUPPLIER <span class="text-danger">*</span></label><select id="supplier_id" name="supplier_id" class="form-select @error('supplier_id') is-invalid @enderror" required><option value="">Choose a supplier</option>@foreach($suppliers as $supplier)<option value="{{ $supplier->supplier_id }}" @selected((string)old('supplier_id',$purchase->supplier_id)===(string)$supplier->supplier_id)>{{ $supplier->name }}</option>@endforeach</select>@error('supplier_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                <div class="col-12 col-md-6">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <label for="supplier_id" class="form-label mb-0">SUPPLIER <span class="text-danger">*</span></label>
+                        <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#quickAddPurchaseSupplierModal">
+                            <i class="bi bi-plus-circle me-1"></i> Quick add
+                        </button>
+                    </div>
+                    <select id="supplier_id" name="supplier_id" class="form-select @error('supplier_id') is-invalid @enderror" required>
+                        <option value="">Choose a supplier</option>
+                        @foreach($suppliers as $supplier)
+                            <option value="{{ $supplier->supplier_id }}" @selected((string)old('supplier_id',$purchase->supplier_id)===(string)$supplier->supplier_id)>{{ $supplier->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('supplier_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                </div>
                 <div class="col-12 col-md-6"><label for="product_id" class="form-label">PRODUCT <span class="text-danger">*</span></label><select id="product_id" name="product_id" class="form-select @error('product_id') is-invalid @enderror" required><option value="">Choose a stock product</option>@foreach($products as $product)<option value="{{ $product->product_id }}" @selected((string)old('product_id',$purchase->product_id)===(string)$product->product_id)>{{ $product->product_name }}</option>@endforeach</select>@error('product_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
                 <div class="col-12 col-md-6"><label for="quantity" class="form-label">QUANTITY RECEIVED <span class="text-danger">*</span></label><div class="input-group"><input id="quantity" type="number" name="quantity" min="1" max="1000000" step="1" inputmode="numeric" class="form-control @error('quantity') is-invalid @enderror" value="{{ old('quantity',$purchase->quantity) }}" required><span class="input-group-text">units</span></div>@error('quantity')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
                 <div class="col-12 col-md-6"><label for="cost_price" class="form-label">UNIT COST PRICE <span class="text-danger">*</span></label><div class="input-group"><span class="input-group-text">$</span><input id="cost_price" type="number" name="cost_price" min="0" step="0.01" inputmode="decimal" class="form-control @error('cost_price') is-invalid @enderror" value="{{ old('cost_price',$purchase->cost_price) }}" required></div>@error('cost_price')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
@@ -25,7 +39,7 @@
                     @else
                         <div class="form-text mb-2">No receipt is currently attached to this purchase.</div>
                     @endif
-                    <input id="receipt" type="file" name="receipt" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="form-control @error('receipt') is-invalid @enderror"><div class="form-text">Upload a new file to replace the current one. PDF or image, up to 5 MB.</div>@error('receipt')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                    <input id="receipt" type="file" name="receipt" data-optional accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" class="form-control @error('receipt') is-invalid @enderror"><div class="form-text">A receipt is optional. Upload a new file only when you want to attach or replace it. PDF or image, up to 5 MB.</div>@error('receipt')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     @if($purchase->receipt_path)<div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="remove_receipt" id="remove_receipt" value="1" @checked(old('remove_receipt'))><label class="form-check-label small" for="remove_receipt">Remove the currently attached receipt</label>@error('remove_receipt')<div class="text-danger small">{{ $message }}</div>@enderror</div>@endif
                 </div>
             </div><div class="cc-p-total-preview"><span>UPDATED PURCHASE TOTAL</span><strong id="purchaseTotalPreview">$0.00</strong><div class="small text-muted">The original stock quantity must still be available before this purchase can be changed.</div></div></div>
@@ -36,4 +50,5 @@
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const q=document.getElementById('quantity'),c=document.getElementById('cost_price'),o=document.getElementById('purchaseTotalPreview');const update=()=>{const n=Math.max(0,Number(q.value)||0),v=Math.max(0,Number(c.value)||0);o.textContent=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n*v)};q.addEventListener('input',update);c.addEventListener('input',update);update();});
 </script>
+@include('admin.purchase.partials.quick-add-supplier-modal')
 @endsection

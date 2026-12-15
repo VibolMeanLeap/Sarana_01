@@ -99,7 +99,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
         <div>
             <div class="small fw-bold text-uppercase text-success mb-1" style="letter-spacing:.12em">Marketing studio</div>
             <h1 class="h3 fw-bold mb-1">Offers & promotions</h1>
-            <p class="text-muted mb-0">Create a discount once. Your live promotion appears automatically in the website shop.</p>
+            <p class="text-muted mb-0">Review promotion results across the website and POS sales channels.</p>
         </div>
         <a href="{{ route('offer.create') }}" class="btn btn-success rounded-pill px-4 py-2 shadow-sm">
             <i class="bi bi-stars me-2"></i>Create new offer
@@ -123,10 +123,18 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
     </nav>
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
             <div>
-                <h2 class="h5 fw-bold mb-1">Website promotion performance</h2>
-                <p class="small text-muted mb-0">Only paid, non-cancelled website orders with a recorded offer are included in sales totals.</p>
+                <h2 class="h5 fw-bold mb-1">
+                    @if ($selectedChannel === 'pos') POS promotion performance
+                    @elseif ($selectedChannel === 'website') Website promotion performance
+                    @else Website & POS promotion performance @endif
+                </h2>
+                <p class="small text-muted mb-0">
+                    @if ($selectedChannel === 'pos') Showing paid, non-cancelled POS order lines with a recorded offer.
+                    @elseif ($selectedChannel === 'website') Showing paid, non-cancelled Website order lines with a recorded offer.
+                    @else Only paid, non-cancelled Website and POS order lines with a recorded offer are included in sales totals. @endif
+                </p>
             </div>
-            <span class="badge rounded-pill text-bg-light border px-3 py-2">USD · Website orders only</span>
+            <span class="badge rounded-pill text-bg-light border px-3 py-2">USD · {{ $selectedChannel === 'pos' ? 'POS' : ($selectedChannel === 'website' ? 'Website' : 'All channels') }}</span>
         </div>
 
         @php
@@ -177,7 +185,15 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
                     <label class="form-label small fw-semibold" for="performanceTo">Purchase date to</label>
                     <input id="performanceTo" type="date" name="performance_to" class="form-control form-control-sm" value="{{ $to }}">
                 </div>
-                <div class="col-12 col-sm-6 col-lg-4">
+                <div class="col-12 col-sm-6 col-lg-2">
+                    <label class="form-label small fw-semibold" for="performanceChannel">Sales channel</label>
+                    <select id="performanceChannel" name="performance_channel" class="form-select form-select-sm">
+                        <option value="all" @selected($selectedChannel === 'all')>All channels</option>
+                        <option value="website" @selected($selectedChannel === 'website')>Website</option>
+                        <option value="pos" @selected($selectedChannel === 'pos')>POS</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
                     <label class="form-label small fw-semibold" for="performanceOffer">Offer</label>
                     <select id="performanceOffer" name="performance_offer_id" class="form-select form-select-sm">
                         <option value="">All offers</option>
@@ -188,13 +204,18 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
                         @endforeach
                     </select>
                 </div>
-                <div class="col-12 col-sm-6 col-lg-4 d-flex gap-2">
+                <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
                     <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 flex-grow-1"><i class="bi bi-funnel me-1"></i>Apply filters</button>
                     <a href="{{ route('offer.list', ['tab' => 'performance']) }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Reset</a>
                 </div>
             </div>
-            <div class="small text-muted mt-2">Choose a preset or select custom purchase dates. Offer selection works together with the date range.</div>
+            <div class="small text-muted mt-2">Choose a sales channel, date range, and offer. All filters work together.</div>
         </form>
+
+        <div class="d-flex justify-content-end mb-4">
+            @include('admin.partials.export-actions', ['exportType' => 'offer-performance'])
+        </div>
+
         <script>
         (() => {
             const form = document.getElementById('offerPerformanceFilters');
@@ -219,7 +240,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
         </script>
 
         <div class="row g-3 mb-3">
-            <div class="col-6 col-xl"><div class="offer-performance-kpi p-3 p-md-4"><div class="d-flex justify-content-between align-items-center"><span class="kpi-label">Paid orders</span><i class="bi bi-receipt text-primary"></i></div><div class="kpi-value">{{ number_format((int) ($paidTotals->order_count ?? 0)) }}</div><div class="kpi-note">Distinct website orders using offers</div></div></div>
+            <div class="col-6 col-xl"><div class="offer-performance-kpi p-3 p-md-4"><div class="d-flex justify-content-between align-items-center"><span class="kpi-label">Paid orders</span><i class="bi bi-receipt text-primary"></i></div><div class="kpi-value">{{ number_format((int) ($paidTotals->order_count ?? 0)) }}</div><div class="kpi-note">{{ $selectedChannel === 'all' ? 'Distinct orders across both sales channels' : ($selectedChannel === 'pos' ? 'Distinct POS orders' : 'Distinct website orders') }}</div></div></div>
             <div class="col-6 col-xl"><div class="offer-performance-kpi p-3 p-md-4"><div class="d-flex justify-content-between align-items-center"><span class="kpi-label">Units sold</span><i class="bi bi-cup-hot text-success"></i></div><div class="kpi-value">{{ number_format((int) ($paidTotals->unit_count ?? 0)) }}</div><div class="kpi-note">Offer-priced product units</div></div></div>
             <div class="col-6 col-xl"><div class="offer-performance-kpi p-3 p-md-4"><div class="d-flex justify-content-between align-items-center"><span class="kpi-label">Gross sales</span><i class="bi bi-bar-chart-line text-primary"></i></div><div class="kpi-value">${{ number_format((float) ($paidTotals->gross_sales ?? 0), 2) }}</div><div class="kpi-note">Before offer discounts</div></div></div>
             <div class="col-6 col-xl"><div class="offer-performance-kpi p-3 p-md-4"><div class="d-flex justify-content-between align-items-center"><span class="kpi-label">Discount given</span><i class="bi bi-ticket-perforated text-danger"></i></div><div class="kpi-value">${{ number_format((float) ($paidTotals->discount_given ?? 0), 2) }}</div><div class="kpi-note">Actual savings on paid order lines</div></div></div>
@@ -234,26 +255,68 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
 
         <section class="offer-performance-section mb-4">
             <div class="offer-performance-section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div><h3 class="h6 fw-bold mb-1">Performance by offer</h3><p class="small text-muted mb-0">Each order is counted once per offer, even when it contains multiple discounted units.</p></div>
+                <div><h3 class="h6 fw-bold mb-1">{{ $selectedChannel === 'all' ? 'Performance by sales channel' : 'Performance for ' . ($selectedChannel === 'pos' ? 'POS' : 'Website') }}</h3><p class="small text-muted mb-0">{{ $selectedChannel === 'all' ? 'Website and POS results are separated so you can compare where each promotion performs.' : 'Metrics below are limited to the selected sales channel.' }}</p></div>
+            </div>
+            <div class="table-responsive">
+                <table class="table offer-performance-table align-middle mb-0">
+                    <thead><tr><th class="ps-3">Channel</th><th>Paid orders</th><th>Units</th><th>Gross sales</th><th>Discount</th><th>Net sales</th><th>Pending orders</th></tr></thead>
+                    <tbody>
+                        @foreach($channelPerformance as $channel)
+                            <tr>
+                                <td class="ps-3 fw-bold">{{ $channel['label'] }}</td>
+                                <td>{{ number_format($channel['order_count']) }}</td>
+                                <td>{{ number_format($channel['unit_count']) }}</td>
+                                <td>${{ number_format($channel['gross_sales'], 2) }}</td>
+                                <td class="text-danger">-${{ number_format($channel['discount_given'], 2) }}</td>
+                                <td class="fw-bold text-success">${{ number_format($channel['net_sales'], 2) }}</td>
+                                <td>{{ number_format($channel['pending_order_count']) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="offer-performance-section mb-4">
+            <div class="offer-performance-section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div><h3 class="h6 fw-bold mb-1">Performance by offer</h3><p class="small text-muted mb-0">Each order is counted once per offer and channel, even when it contains multiple discounted units.</p></div>
                 <span class="badge rounded-pill text-bg-light border">{{ $offerPerformance->count() }} offers</span>
             </div>
             <div class="table-responsive">
                 <table class="table offer-performance-table align-middle mb-0">
-                    <thead><tr><th class="ps-3">Offer / product</th><th>Paid orders</th><th>Units</th><th>Gross sales</th><th>Discount</th><th>Net sales</th><th>Pending</th></tr></thead>
+                    <thead><tr>
+                        <th class="ps-3">Offer / product</th>
+                        @if ($selectedChannel === 'all')
+                            <th>Web orders</th><th>Web units</th><th>POS orders</th><th>POS units</th>
+                        @else
+                            <th>{{ $selectedChannel === 'pos' ? 'POS' : 'Web' }} orders</th><th>Units</th>
+                        @endif
+                        <th>Gross sales</th><th>Discount</th><th>Net sales</th><th>Pending</th>
+                    </tr></thead>
                     <tbody>
                     @forelse($offerPerformance as $performanceOffer)
                         @php($stats = $performanceOffer->performance)
                         <tr>
-                            <td class="ps-3"><div class="offer-performance-product">{{ $stats['product_name'] }}</div><div class="offer-performance-muted">Offer #{{ $performanceOffer->offer_id }} · {{ number_format((float) ($performanceOffer->discount ?? 0), 2) }}% scheduled</div></td>
-                            <td class="fw-bold">{{ number_format($stats['order_count']) }}</td>
-                            <td>{{ number_format($stats['unit_count']) }}</td>
+                            <td class="ps-3"><div class="offer-performance-product">{{ $stats['product_name'] }}</div><div class="offer-performance-muted">Offer #{{ $performanceOffer->offer_id }} · {{ number_format((float) ($performanceOffer->discount ?? 0), 2) }}% scheduled · @if($performanceOffer->is_archived_performance_row ?? false) Archived · scope unavailable @else {{ ($performanceOffer->application_scope ?? 'website') === 'both' ? 'Website + POS' : 'Website only' }} @endif</div></td>
+                            @if ($selectedChannel === 'all')
+                                <td class="fw-bold">{{ number_format($stats['website_order_count']) }}</td>
+                                <td>{{ number_format($stats['website_unit_count']) }}</td>
+                                <td class="fw-bold">{{ number_format($stats['pos_order_count']) }}</td>
+                                <td>{{ number_format($stats['pos_unit_count']) }}</td>
+                            @elseif ($selectedChannel === 'pos')
+                                <td class="fw-bold">{{ number_format($stats['pos_order_count']) }}</td>
+                                <td>{{ number_format($stats['pos_unit_count']) }}</td>
+                            @else
+                                <td class="fw-bold">{{ number_format($stats['website_order_count']) }}</td>
+                                <td>{{ number_format($stats['website_unit_count']) }}</td>
+                            @endif
                             <td>${{ number_format($stats['gross_sales'], 2) }}</td>
                             <td class="text-danger">-${{ number_format($stats['discount_given'], 2) }}</td>
                             <td class="fw-bold text-success">${{ number_format($stats['net_sales'], 2) }}</td>
                             <td>{{ number_format($stats['pending_order_count']) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center py-5 text-muted">No offers have been created yet.</td></tr>
+                        <tr><td colspan="{{ $selectedChannel === 'all' ? 9 : 7 }}" class="text-center py-5 text-muted">No offer records are available for this report.</td></tr>
                     @endforelse
                     </tbody>
                 </table>
@@ -262,16 +325,17 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
 
         <section class="offer-performance-section">
             <div class="offer-performance-section-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <div><h3 class="h6 fw-bold mb-1">Offer order details</h3><p class="small text-muted mb-0">Paid website order lines attributed to each promotion.</p></div>
+                <div><h3 class="h6 fw-bold mb-1">Offer order details</h3><p class="small text-muted mb-0">{{ $selectedChannel === 'all' ? 'Paid Website and POS order lines attributed to each promotion.' : 'Paid ' . ($selectedChannel === 'pos' ? 'POS' : 'Website') . ' order lines attributed to each promotion.' }}</p></div>
                 <span class="badge rounded-pill text-bg-light border">{{ number_format($transactions->total()) }} lines</span>
             </div>
             <div class="table-responsive">
                 <table class="table offer-performance-table align-middle mb-0">
-                    <thead><tr><th class="ps-3">Order</th><th>Date</th><th>Customer</th><th>Offer / product</th><th>Qty</th><th>Regular unit</th><th>Offer unit</th><th>Discount</th><th>Net line</th></tr></thead>
+                    <thead><tr><th class="ps-3">Order</th><th>Channel</th><th>Date</th><th>Customer</th><th>Offer / product</th><th>Qty</th><th>Regular unit</th><th>Offer unit</th><th>Discount</th><th>Net line</th></tr></thead>
                     <tbody>
                     @forelse($transactions as $line)
                         <tr>
                             <td class="ps-3 fw-bold">#{{ $line->order_id }}</td>
+                            <td><span class="badge {{ strtolower((string) $line->order_source) === 'pos' ? 'text-bg-primary' : 'text-bg-success' }}">{{ strtoupper((string) $line->order_source) }}</span></td>
                             <td>{{ \Carbon\Carbon::parse($line->order_date)->format('M d, Y H:i') }}</td>
                             <td>{{ $line->customer_name ?: 'Customer' }}</td>
                             <td><div class="offer-performance-product">{{ $line->applied_offer_product_name ?: 'Offer product' }}</div><div class="offer-performance-muted">Offer #{{ $line->applied_offer_id }}</div></td>
@@ -282,7 +346,7 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
                             <td class="fw-bold text-success">${{ number_format((float) $line->price * (int) $line->quantity, 2) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="text-center py-5"><i class="bi bi-graph-up fs-2 d-block text-muted mb-2"></i><strong>No paid offer orders found</strong><div class="small text-muted mt-1">When a customer purchases an active website offer and payment is verified, its performance will appear here.</div></td></tr>
+                        <tr><td colspan="10" class="text-center py-5"><i class="bi bi-graph-up fs-2 d-block text-muted mb-2"></i><strong>No paid offer orders found</strong><div class="small text-muted mt-1">When an active offer is used in {{ $selectedChannel === 'all' ? 'Website or POS' : ($selectedChannel === 'pos' ? 'POS' : 'the Website') }} and payment is verified, its performance will appear here.</div></td></tr>
                     @endforelse
                     </tbody>
                 </table>
@@ -290,6 +354,6 @@ html[data-cc-theme="dark"] .offer-admin-page .badge.text-bg-light {background:#2
             @if($transactions->hasPages())<div class="p-3 border-top">{{ $transactions->links() }}</div>@endif
         </section>
 
-        <div class="small text-muted mt-3"><i class="bi bi-info-circle me-1"></i>Tracking starts with website orders created after the offer-tracking migration is installed. Older orders are not guessed from promotion dates because the original applied offer cannot be verified.</div>
+        <div class="small text-muted mt-3"><i class="bi bi-info-circle me-1"></i>Tracking starts with website/POS orders created after the offer-tracking migration is installed. Older orders are not guessed from promotion dates because the original applied offer cannot be verified.</div>
 </div>
 @endsection

@@ -9,6 +9,7 @@ use App\Support\StoreDeliveryFee;
 use App\Support\SecurePublicImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -28,9 +29,11 @@ class SettingController extends Controller
             ->get();
 
         $staffRoleIds = $staffRoles->pluck('role_id');
+        $masterAccount = User::query()->with('role')->where('master_store_key', 'default')->first();
         $staffAccounts = User::query()
             ->with('role')
             ->whereIn('role_id', $staffRoleIds)
+            ->orderByRaw("CASE WHEN master_store_key = 'default' THEN 0 ELSE 1 END")
             ->orderByDesc('user_id')
             ->paginate(10)
             ->withQueryString();
@@ -42,7 +45,7 @@ class SettingController extends Controller
         $activeCashiers = User::query()->whereIn('role_id', $cashierRoleIds)->where('status', 'active')->count();
 
         return view('admin.meanleap.setting', compact(
-            'shop', 'staffRoles', 'staffAccounts', 'staffTotal', 'activeAdmins', 'activeCashiers', 'deliveryFee'
+            'shop', 'staffRoles', 'staffAccounts', 'staffTotal', 'activeAdmins', 'activeCashiers', 'deliveryFee', 'masterAccount'
         ));
     }
 
@@ -86,6 +89,10 @@ class SettingController extends Controller
     public function editStaffAccount(string $user_id)
     {
         $staff = $this->findStaffAccount($user_id);
+        if ($staff->is_master_account) {
+            abort_unless((int) auth()->id() === (int) $staff->user_id, 403,
+                'Only the Master Account owner can edit this account.');
+        }
         $staffRoles = Role::query()
             ->whereIn(DB::raw('LOWER(role_name)'), ['admin', 'cashier'])
             ->orderBy('role_name')
@@ -94,10 +101,24 @@ class SettingController extends Controller
         return view('admin.meanleap.staff_edit', compact('staff', 'staffRoles'));
     }
 
-    /** Update a staff profile, role, password or account status. */
+    /** Update a staff account, with a stricter self-service path for the Master Account. */
     public function updateStaffAccount(Request $request, string $user_id)
     {
         $staff = $this->findStaffAccount($user_id);
+
+        // The first active administrator who is the intended store owner explicitly
+        // claims the unique Master Account slot from their own authenticated session.
+        if ($request->boolean('claim_master_account')) {
+            return $this->claimMasterAccount($request, $staff);
+        }
+
+        if ($staff->is_master_account) {
+            abort_unless((int) auth()->id() === (int) $staff->user_id, 403,
+                'Only the Master Account owner can edit this account.');
+
+            return $this->updateMasterAccount($request, $staff);
+        }
+
         $this->normalizeStaffInput($request);
 
         $validated = $request->validate([
@@ -133,10 +154,107 @@ class SettingController extends Controller
         return redirect()->route('setting.list')->with('success', 'Staff account updated successfully.');
     }
 
+    /** Claim the one available Master Account slot for this single-store installation. */
+    private function claimMasterAccount(Request $request, User $staff)
+    {
+        abort_unless((int) auth()->id() === (int) $staff->user_id, 403,
+            'You can only designate your own signed-in administrator account.');
+        abort_unless(strtolower((string) $staff->role?->role_name) === 'admin' && $staff->status === 'active', 403,
+            'Only an active Administrator can become the Master Account.');
+
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+        ]);
+
+        try {
+            DB::transaction(function () use ($staff) {
+                $lockedStaff = User::query()
+                    ->with('role')
+                    ->where('user_id', $staff->user_id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if (strtolower((string) $lockedStaff->role?->role_name) !== 'admin' || $lockedStaff->status !== 'active') {
+                    throw ValidationException::withMessages([
+                        'account' => 'Only an active Administrator can become the Master Account.',
+                    ]);
+                }
+
+                if (User::query()->where('master_store_key', 'default')->exists()) {
+                    throw ValidationException::withMessages([
+                        'account' => 'A Master Account has already been configured for this store.',
+                    ]);
+                }
+
+                $lockedStaff->master_store_key = 'default';
+                $lockedStaff->save();
+            });
+        } catch (QueryException $exception) {
+            // The unique database index is the final safeguard against concurrent claims.
+            if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                throw ValidationException::withMessages([
+                    'account' => 'A Master Account has already been configured for this store.',
+                ]);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()->route('setting.list')->with('success', 'Your account is now the protected Master Account for this store.');
+    }
+
+    /** The Master Account owner may update their own profile and password only. */
+    private function updateMasterAccount(Request $request, User $staff)
+    {
+        $this->normalizeStaffInput($request);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:255'],
+            'username' => ['required', 'string', 'min:3', 'max:200', Rule::unique('users', 'username')->ignore($staff->user_id, 'user_id')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($staff->user_id, 'user_id')],
+            'phone' => ['required', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($staff->user_id, 'user_id')],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'current_password' => ['required_with:password', 'current_password'],
+            'role_id' => ['prohibited'],
+            'status' => ['prohibited'],
+        ], [
+            'current_password.required_with' => 'Enter your current password before setting a new password.',
+            'current_password.current_password' => 'Your current password is incorrect.',
+        ]);
+
+        DB::transaction(function () use ($staff, $validated) {
+            $lockedStaff = User::query()
+                ->where('user_id', $staff->user_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless($lockedStaff->is_master_account, 409, 'The Master Account designation could not be verified.');
+            abort_unless((int) auth()->id() === (int) $lockedStaff->user_id, 403);
+
+            $lockedStaff->name = trim($validated['name']);
+            $lockedStaff->username = trim($validated['username']);
+            $lockedStaff->email = strtolower(trim($validated['email']));
+            $lockedStaff->phone = trim($validated['phone']);
+
+            if (! empty($validated['password'])) {
+                $lockedStaff->password = Hash::make($validated['password']);
+            }
+
+            $lockedStaff->save();
+        });
+
+        return redirect()->route('setting.list')->with('success', 'Master Account profile updated successfully.');
+    }
+
     /** Preserve audit history by deactivating, never hard-deleting, staff accounts. */
     public function deactivateStaffAccount(string $user_id)
     {
         $staff = $this->findStaffAccount($user_id);
+        if ($staff->is_master_account) {
+            throw ValidationException::withMessages([
+                'status' => 'The Master Account cannot be deactivated.',
+            ]);
+        }
         $roleName = strtolower((string) $staff->role?->role_name);
         $this->protectLastAdministrator($staff, $roleName, 'inactive');
 

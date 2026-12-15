@@ -8,6 +8,7 @@ use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
+use App\Models\Offer;
 use App\Support\SecurePublicImageUpload;
 use App\Models\OrderType;
 use App\Models\Payment;
@@ -43,6 +44,7 @@ class PosController extends Controller
             ->where('product.status', 'Active')
             ->orderBy('product.product_name')
             ->get();
+        $products = $this->attachPosOfferPricing($products);
         $customers = Costumer::query()
             ->activeForPos()
             ->orderBy('name')
@@ -60,9 +62,33 @@ class PosController extends Controller
         );
         $maxDiscountPercent = min(100, max(0, $maxDiscountPercent));
 
+        // A successful POS checkout flashes its order ID once. Load the saved
+        // order (not browser cart data) so the same receipt modal can render
+        // Dine-in, Takeaway and Delivery, including unpaid Cash-on-Delivery slips.
+        // Cashiers can only open their own receipt; administrators retain their
+        // existing access to POS orders.
+        $receiptOrder = null;
+        $receiptOrderId = (int) session('pos_receipt_order_id', 0);
+        if ($receiptOrderId > 0) {
+            $receiptOrderQuery = Order::query()
+                ->with(['customer', 'cashier', 'orderType', 'paymentMethod', 'delivery', 'orderItems.product'])
+                ->where('order_id', $receiptOrderId)
+                ->where('order_source', 'pos')
+                ->where(function ($query) {
+                    $query->whereNull('order_status')
+                        ->orWhere('order_status', '<>', 'cancelled');
+                });
+
+            if (strtolower((string) auth()->user()?->role?->role_name) === 'cashier') {
+                $receiptOrderQuery->where('cashier_id', auth()->id());
+            }
+
+            $receiptOrder = $receiptOrderQuery->first();
+        }
+
         return view('pos.dashboard', compact(
             'categories', 'suppliers', 'products', 'customers', 'orderTypes', 'paymentMethods',
-            'deliveryFee', 'isAdmin', 'maxDiscountPercent'
+            'deliveryFee', 'isAdmin', 'maxDiscountPercent', 'receiptOrder'
         ));
     }
 
@@ -85,6 +111,43 @@ class PosController extends Controller
     }
 
     /**
+     * Attach currently active Website + POS offer pricing to POS catalogue products.
+     * Website-only offers are deliberately excluded from this query.
+     */
+    private function attachPosOfferPricing($products)
+    {
+        $productIds = $products->pluck('product_id')->map(fn ($id) => (int) $id)->all();
+        if ($productIds === []) {
+            return $products;
+        }
+
+        $offers = Offer::query()
+            ->forPos()
+            ->activeNow()
+            ->whereIn('product_id', $productIds)
+            ->get()
+            ->keyBy('product_id');
+
+        return $products->each(function (Product $product) use ($offers): void {
+            $offer = $offers->get((int) $product->product_id);
+            $regularPrice = round((float) $product->price, 2);
+            $offerPrice = $offer ? round((float) $offer->new_price, 2) : null;
+
+            if ($offer && $offerPrice !== null && $offerPrice < $regularPrice) {
+                $product->setAttribute('pos_offer_id', (int) $offer->offer_id);
+                $product->setAttribute('pos_offer_price', $offerPrice);
+                $product->setAttribute('pos_offer_discount', $regularPrice > 0
+                    ? round((($regularPrice - $offerPrice) / $regularPrice) * 100, 2)
+                    : (float) $offer->discount);
+            } else {
+                $product->setAttribute('pos_offer_id', null);
+                $product->setAttribute('pos_offer_price', null);
+                $product->setAttribute('pos_offer_discount', null);
+            }
+        });
+    }
+
+    /**
      * Return the latest active catalogue without reloading the POS page.
      * The browser updates only the product grid and leaves the in-progress cart intact.
      */
@@ -99,14 +162,17 @@ class PosController extends Controller
             ->with('category')
             ->where('product.status', 'Active')
             ->orderBy('product.product_name')
-            ->get()
-            ->map(function (Product $product) {
+            ->get();
+        $products = $this->attachPosOfferPricing($products)->map(function (Product $product) {
                 return [
                     'id' => (int) $product->product_id,
                     'name' => (string) $product->product_name,
                     'category_id' => (string) ($product->category_id ?? 'none'),
                     'category_name' => (string) ($product->category?->category_name ?? 'General'),
                     'price' => (float) $product->price,
+                    'offer_id' => $product->pos_offer_id ? (int) $product->pos_offer_id : null,
+                    'offer_price' => $product->pos_offer_price !== null ? (float) $product->pos_offer_price : null,
+                    'offer_discount' => $product->pos_offer_discount !== null ? (float) $product->pos_offer_discount : null,
                     'qty' => (int) $product->qty,
                     'stock_tracked' => $product->isStockTracked(),
                     'units_sold' => (int) ($product->units_sold ?? 0),
@@ -226,7 +292,8 @@ class PosController extends Controller
         ]);
 
         $orderType = OrderType::query()->findOrFail($validated['order_type_id']);
-        $isDelivery = Str::lower(trim((string) $orderType->order_name)) === 'delivery';
+        $orderTypeName = Str::lower(trim((string) $orderType->order_name));
+        $isDelivery = $orderTypeName === 'delivery';
 
         if ($isDelivery) {
             $hasSelectedCustomer = ! empty($validated['customer_id'] ?? null);
@@ -346,12 +413,23 @@ class PosController extends Controller
                     ]);
                 }
 
+                // Lock the current POS-eligible promotions and re-evaluate them on the server.
+                // The browser never supplies an authoritative offer ID or discounted unit price.
+                $activePosOffers = Offer::query()
+                    ->forPos()
+                    ->activeNow()
+                    ->whereIn('product_id', $productIds)
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('product_id');
+
                 $subtotal = 0.0;
                 $discountAmount = 0.0;
                 $salePrices = [];
                 $lineDiscounts = [];
                 $priceOverrideAudits = [];
                 $selectedDiscountLines = [];
+                $offerSnapshots = [];
                 foreach ($items as $item) {
                     $product = $products->get((int) $item['product_id']);
                     $quantity = (int) $item['quantity'];
@@ -362,18 +440,29 @@ class PosController extends Controller
                         ]);
                     }
 
-                    // An override is per-order only, administrator-authorized, and audited.
-                    $cataloguePrice = (float) $product->price;
+                    // Resolve the promotion from the database. A price override replaces
+                    // the automatic offer for this line and remains administrator-only.
+                    $cataloguePrice = round((float) $product->price, 2);
+                    $offer = $activePosOffers->get((int) $product->product_id);
+                    $candidateOfferPrice = $offer ? round((float) $offer->new_price, 2) : null;
+                    $eligibleOffer = $offer && $candidateOfferPrice !== null && $candidateOfferPrice < $cataloguePrice
+                        ? $offer
+                        : null;
+                    $defaultUnitPrice = $eligibleOffer ? $candidateOfferPrice : $cataloguePrice;
                     $hasPriceOverride = ! empty($item['price_override']);
                     $salePrice = $hasPriceOverride
                         ? round((float) $item['unit_price'], 2)
-                        : $cataloguePrice;
-                    if ($hasPriceOverride && abs($salePrice - $cataloguePrice) >= 0.005) {
+                        : $defaultUnitPrice;
+                    $appliedOffer = $hasPriceOverride ? null : $eligibleOffer;
+
+                    if ($hasPriceOverride && abs($salePrice - $defaultUnitPrice) >= 0.005) {
                         $priceOverrideAudits[] = [
                             'product_id' => (int) $product->product_id,
                             'product_name' => (string) $product->product_name,
-                            'catalogue_unit_price' => round($cataloguePrice, 2),
+                            'catalogue_unit_price' => $cataloguePrice,
+                            'promotional_unit_price' => $eligibleOffer ? $candidateOfferPrice : null,
                             'charged_unit_price' => round($salePrice, 2),
+                            'replaced_offer_id' => $eligibleOffer ? (int) $eligibleOffer->offer_id : null,
                             'quantity' => $quantity,
                             'reason' => trim((string) $item['override_reason']),
                         ];
@@ -388,7 +477,25 @@ class PosController extends Controller
                             'cart' => 'A product discount exceeds the maximum allowed for your staff role.',
                         ]);
                     }
+                    if ($appliedOffer && $lineDiscountPercent > 0) {
+                        throw ValidationException::withMessages([
+                            'cart' => 'This product already has an automatic offer. Remove the offer by using an administrator price override before applying a separate manual discount.',
+                        ]);
+                    }
                     $lineDiscountAmount = round($lineSubtotal * ($lineDiscountPercent / 100), 2);
+                    if ($appliedOffer) {
+                        $offerSnapshots[$product->product_id] = [
+                            'offer_id' => (int) $appliedOffer->offer_id,
+                            'product_name' => (string) $product->product_name,
+                            'regular_price' => $cataloguePrice,
+                            'offer_price' => $salePrice,
+                            'discount_percent' => $cataloguePrice > 0
+                                ? round((($cataloguePrice - $salePrice) / $cataloguePrice) * 100, 2)
+                                : (float) $appliedOffer->discount,
+                            'discount_amount' => round(($cataloguePrice - $salePrice) * $quantity, 2),
+                            'quantity' => $quantity,
+                        ];
+                    }
                     $discountAmount += $lineDiscountAmount;
                     $lineDiscounts[$product->product_id] = [
                         'percent' => $lineDiscountPercent,
@@ -473,6 +580,11 @@ class PosController extends Controller
                         'discount_percent' => $lineDiscounts[$product->product_id]['percent'] ?? 0,
                         'discount_amount' => $lineDiscounts[$product->product_id]['amount'] ?? 0,
                         'unit_cost' => (float) $product->cost,
+                        'applied_offer_id' => $offerSnapshots[$product->product_id]['offer_id'] ?? null,
+                        'applied_offer_product_name' => $offerSnapshots[$product->product_id]['product_name'] ?? null,
+                        'applied_offer_regular_price' => $offerSnapshots[$product->product_id]['regular_price'] ?? null,
+                        'applied_offer_discount_percent' => $offerSnapshots[$product->product_id]['discount_percent'] ?? null,
+                        'applied_offer_discount_amount' => $offerSnapshots[$product->product_id]['discount_amount'] ?? null,
                     ]);
                 }
 
@@ -507,6 +619,20 @@ class PosController extends Controller
                         'actor_id' => auth()->id(),
                         'actor_label' => auth()->user()?->name ?? 'POS Staff',
                         'note' => json_encode($overrideAudit, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                        'created_at' => now(),
+                    ]);
+                }
+
+                foreach ($offerSnapshots as $offerSnapshot) {
+                    OrderStatusHistory::create([
+                        'order_id' => $order->order_id,
+                        'event_type' => 'pos_offer_applied',
+                        'from_status' => null,
+                        'to_status' => null,
+                        'actor_type' => 'staff',
+                        'actor_id' => auth()->id(),
+                        'actor_label' => auth()->user()?->name ?? 'POS Staff',
+                        'note' => json_encode($offerSnapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                         'created_at' => now(),
                     ]);
                 }
@@ -623,6 +749,8 @@ class PosController extends Controller
             $confirmation .= ' However, the Telegram notification could not be sent. Check Telegram configuration and Laravel logs.';
         }
 
-        return redirect()->route('pos.dashboard')->with('success', $confirmation);
+        return redirect()->route('pos.dashboard')
+            ->with('success', $confirmation)
+            ->with('pos_receipt_order_id', (int) $result['order']->order_id);
     }
 }

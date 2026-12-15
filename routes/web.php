@@ -270,10 +270,10 @@ Route::get('/admin/pos-price-discount-audit/export/pdf', [
 
     // Consistent CSV (Excel-compatible) and print-ready PDF exports for admin list tabs.
     Route::get('/admin/exports/{type}/excel', [AdminExportController::class, 'excel'])
-        ->where('type', 'products|categories|suppliers|customers|customer-accounts|staff-accounts|accounting-categories|offers|orders|order-items|purchases|inventory|transactions|deliveries|reviews')
+        ->where('type', 'products|categories|suppliers|customers|customer-accounts|staff-accounts|accounting-categories|offers|offer-performance|orders|order-items|purchases|inventory|transactions|deliveries|reviews')
         ->name('admin.exports.excel');
     Route::get('/admin/exports/{type}/pdf', [AdminExportController::class, 'pdf'])
-        ->where('type', 'products|categories|suppliers|customers|customer-accounts|staff-accounts|accounting-categories|offers|orders|order-items|purchases|inventory|transactions|deliveries|reviews')
+        ->where('type', 'products|categories|suppliers|customers|customer-accounts|staff-accounts|accounting-categories|offers|offer-performance|orders|order-items|purchases|inventory|transactions|deliveries|reviews')
         ->name('admin.exports.pdf');
 
     // People and access. The /admin/user page is now customer-account management only.
@@ -311,7 +311,24 @@ Route::get('/admin/pos-price-discount-audit/export/pdf', [
     // Catalogue
     Route::get('/admin/product', [ProductController::class, 'index'])->name('admin.product');
     Route::get('/admin/category', [CategoryController::class, 'index'])->name('admin.category');
+
+// Quick Add Category & Supplier
+Route::post('/admin/categories/quick-store', [CategoryController::class, 'quickStore'])
+    ->name('categories.quick-store');
+
+Route::post('/admin/suppliers/quick-store', [SupplierController::class, 'quickStore'])
+    ->name('suppliers.quick-store');
+
+// Product Price History
+Route::get('/products/{product}/price-history', [ProductController::class, 'priceHistory'])
+    ->whereNumber('product')
+    ->name('products.price-history');
+
     Route::resource('categories', CategoryController::class)->except(['show']);
+    // Product Price History
+    Route::get('/products/{product}/price-history', [ProductController::class, 'priceHistory'])
+        ->whereNumber('product')
+        ->name('products.price-history');
     Route::resource('products', ProductController::class)->except(['show']);
     Route::get('/admin/offer', [OfferController::class, 'index'])->name('offer.list');
     Route::get('/admin/offer/add', [OfferController::class, 'create'])->name('offer.create');

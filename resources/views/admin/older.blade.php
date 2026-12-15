@@ -1445,6 +1445,34 @@
             font-weight: 650;
         }
 
+        .orders-page .order-card-queue-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            width: max-content;
+            max-width: 100%;
+            margin-top: 2px;
+            padding: 5px 9px;
+            border: 1px solid #cfe7d7;
+            border-radius: 999px;
+            background: #edf8f0;
+            color: #176b43;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .045em;
+            line-height: 1.2;
+        }
+
+        .orders-page .order-details-queue-label {
+            display: inline-block;
+            margin-left: 5px;
+            color: #21804e;
+            font-size: .62em;
+            font-weight: 800;
+            letter-spacing: 0;
+            vertical-align: middle;
+        }
+
         .order-card-state {
             justify-content: flex-end;
             flex-wrap: wrap;
@@ -2133,6 +2161,14 @@
             .orders-page .order-card-metric.final strong { font-size: 16px; }
         }
 
+        html[data-cc-theme="dark"] .orders-page .order-card-queue-badge {
+            border-color: #365d45;
+            background: #203c2a;
+            color: #a9e1bb;
+        }
+        html[data-cc-theme="dark"] .orders-page .order-details-queue-label {
+            color: #a9e1bb;
+        }
     </style>
 @endpush
 

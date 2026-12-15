@@ -25,6 +25,23 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-block">Where should this offer apply?</label>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="border rounded-3 p-3 h-100 d-flex gap-2 align-items-start w-100" for="scopeWebsite">
+                                    <input class="form-check-input mt-1" type="radio" name="application_scope" id="scopeWebsite" value="website" @checked(old('application_scope', $offer->application_scope ?? 'website') === 'website') required>
+                                    <span><strong class="d-block">Website only</strong><small class="text-muted">Discount appears in the online shop and website checkout only.</small></span>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="border rounded-3 p-3 h-100 d-flex gap-2 align-items-start w-100" for="scopeBoth">
+                                    <input class="form-check-input mt-1" type="radio" name="application_scope" id="scopeBoth" value="both" @checked(old('application_scope', $offer->application_scope ?? 'website') === 'both') required>
+                                    <span><strong class="d-block">Website + POS</strong><small class="text-muted">Automatically applies online and in the in-store POS during the scheduled dates.</small></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row g-3">
                         <div class="col-md-6"><label for="discount" class="form-label fw-semibold">Discount percentage</label><div class="input-group input-group-lg"><input type="number" id="discount" name="discount" class="form-control" min="0.01" max="99.99" step="0.01" value="{{ old('discount', $offer->discount) }}" required><span class="input-group-text">%</span></div></div>
                         <div class="col-md-6"><label for="new_price_preview" class="form-label fw-semibold">New offer price</label><div class="input-group input-group-lg"><span class="input-group-text">$</span><input type="text" id="new_price_preview" class="form-control fw-bold text-success bg-light" readonly></div><div class="form-text">Calculated automatically.</div></div>
@@ -33,7 +50,7 @@
                         <div class="col-md-6"><label for="start_date" class="form-label fw-semibold">Start date</label><input type="date" name="start_date" id="start_date" class="form-control form-control-lg" value="{{ old('start_date', \Carbon\Carbon::parse($offer->start_date)->format('Y-m-d')) }}" required></div>
                         <div class="col-md-6"><label for="end_date" class="form-label fw-semibold">End date</label><input type="date" name="end_date" id="end_date" class="form-control form-control-lg" value="{{ old('end_date', \Carbon\Carbon::parse($offer->end_date)->format('Y-m-d')) }}" required></div>
                     </div>
-                    <div class="alert alert-success bg-success-subtle border-0 mt-4 small"><i class="bi bi-arrow-repeat me-2"></i>Saving changes updates the website banner and online offer price immediately when the offer is currently active.</div>
+                    <div class="alert alert-success bg-success-subtle border-0 mt-4 small"><i class="bi bi-arrow-repeat me-2"></i>Saving changes updates the promotion scope and active prices. POS offers are checked again by the server when the order is submitted.</div>
                     <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-success btn-lg rounded-pill px-4"><i class="bi bi-check2-circle me-2"></i>Save changes</button><a href="{{ route('offer.list') }}" class="btn btn-light btn-lg rounded-pill px-4">Cancel</a></div>
                 </form>
             </div></div>

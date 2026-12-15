@@ -4474,3 +4474,118 @@ html[data-cc-theme="dark"]
         border-color .3s ease;
 }
 
+
+/* =========================================================
+   PRODUCT PRICE HISTORY — DARK MODE
+   ========================================================= */
+
+html[data-cc-theme="dark"] .price-history-page {
+    background: var(--cc-theme-bg) !important;
+    color: var(--cc-theme-text) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-eyebrow {
+    color: var(--cc-theme-green) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-title,
+html[data-cc-theme="dark"] .price-history-panel-head h2 {
+    color: var(--cc-theme-text) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-subtitle,
+html[data-cc-theme="dark"] .price-history-panel-head p,
+html[data-cc-theme="dark"] .price-history-card-note {
+    color: var(--cc-theme-muted) !important;
+}
+
+/* Summary cards and history panel */
+html[data-cc-theme="dark"] .price-history-card,
+html[data-cc-theme="dark"] .price-history-panel {
+    background: var(--cc-theme-surface) !important;
+    border-color: var(--cc-theme-border) !important;
+    color: var(--cc-theme-text) !important;
+    box-shadow: var(--cc-theme-shadow) !important;
+}
+
+/* Summary card text */
+html[data-cc-theme="dark"] .price-history-card-label {
+    color: var(--cc-theme-muted) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-card-value {
+    color: var(--cc-theme-green) !important;
+}
+
+/* Action buttons */
+html[data-cc-theme="dark"] .price-history-action {
+    background: var(--cc-theme-surface-raised) !important;
+    color: var(--cc-theme-text) !important;
+    border-color: var(--cc-theme-border) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-action.primary {
+    background: var(--cc-theme-green) !important;
+    color: #102019 !important;
+    border-color: var(--cc-theme-green) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-action:hover {
+    background: var(--cc-theme-hover) !important;
+    color: var(--cc-theme-text) !important;
+}
+
+/* Panel heading */
+html[data-cc-theme="dark"] .price-history-panel-head {
+    border-bottom-color: var(--cc-theme-border) !important;
+}
+
+/* Information note */
+html[data-cc-theme="dark"] .price-history-note {
+    background: var(--cc-theme-surface-muted) !important;
+    color: var(--cc-theme-text) !important;
+    border-color: var(--cc-theme-border) !important;
+}
+
+/* Price history table */
+html[data-cc-theme="dark"] .price-history-table th {
+    color: var(--cc-theme-muted) !important;
+    border-bottom-color: var(--cc-theme-border) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-table td {
+    color: var(--cc-theme-text) !important;
+    border-bottom-color: var(--cc-theme-border) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-table tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+html[data-cc-theme="dark"] .price-history-price {
+    color: var(--cc-theme-green) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-type {
+    background: var(--cc-theme-green-soft) !important;
+    color: var(--cc-theme-green) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-change {
+    color: var(--cc-theme-muted) !important;
+}
+
+/* Empty state and pagination */
+html[data-cc-theme="dark"] .price-history-empty {
+    color: var(--cc-theme-muted) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-pagination {
+    color: var(--cc-theme-text) !important;
+}
+
+html[data-cc-theme="dark"] .price-history-pagination a {
+    background: var(--cc-theme-surface-raised) !important;
+    color: var(--cc-theme-text) !important;
+    border-color: var(--cc-theme-border) !important;
+}

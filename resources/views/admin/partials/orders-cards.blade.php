@@ -25,6 +25,9 @@
                 <div class="order-card-reference">
                     <span class="order-card-reference-label">ORDER REFERENCE</span>
                     <strong>#{{ $row->order_id }}</strong>
+                    @if($row->waiting_num !== null && $row->waiting_num !== '')
+                        <span class="order-card-queue-badge" title="Customer queue number"><i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i> QUEUE #{{ $row->waiting_num }}</span>
+                    @endif
                     <span class="order-card-date"><i class="bi bi-calendar3 me-1"></i>{{ $row->order_date?->format('d M Y') ?: '—' }} <span class="mx-1">·</span> {{ $row->order_date?->format('h:i A') ?: '—' }}</span>
                 </div>
                 <div class="order-card-state">
@@ -105,7 +108,7 @@
                 <header class="order-details-modal-top">
                     <div class="order-details-modal-heading">
                         <span class="order-details-eyebrow"><i class="bi bi-receipt-cutoff me-1"></i>ORDER DETAILS</span>
-                        <h2 id="order-detail-title-{{ $row->order_id }}">Order #{{ $row->order_id }}</h2>
+                        <h2 id="order-detail-title-{{ $row->order_id }}">Order #{{ $row->order_id }}@if($row->waiting_num !== null && $row->waiting_num !== '') <span class="order-details-queue-label">· Queue #{{ $row->waiting_num }}</span>@endif</h2>
                         <p>{{ $row->order_date?->format('d M Y, h:i A') ?: 'Date unavailable' }} <span>·</span> {{ $row->orderItems->count() }} product line(s)</p>
                     </div>
                     <button type="button" class="order-details-close" data-close-order-details

@@ -93,11 +93,13 @@
     .cc-product-card-price-label{color:#8a968e;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
     .cc-product-card-price{color:#174f36;font-size:21px;font-weight:900;letter-spacing:-.045em;line-height:1.1;white-space:nowrap}
     .cc-product-card-stock{color:#617468;font-size:10px;font-weight:800;text-align:right}
-    .cc-product-card-footer{display:flex;gap:8px;padding:0 14px 14px}.cc-product-card-footer form{flex:0 0 40px;margin:0}.cc-product-card-footer form button{width:100%;height:36px;padding:0}
-    .cc-product-card-edit,.cc-product-card-delete{min-height:36px;display:inline-flex;flex:1;align-items:center;justify-content:center;gap:6px;border:1px solid #e3ebe5;border-radius:11px;background:#fff;color:#345b42;text-decoration:none;font-size:10px;font-weight:850;cursor:pointer}
+    .cc-product-card-footer{display:flex;gap:6px;padding:0 14px 14px}.cc-product-card-footer form{flex:0 0 36px;margin:0}.cc-product-card-footer form button{width:100%;height:36px;padding:0}
+    .cc-product-card-edit,.cc-product-card-history,.cc-product-card-delete{min-height:36px;display:inline-flex;flex:1;align-items:center;justify-content:center;gap:5px;padding:0 7px;border:1px solid #e3ebe5;border-radius:11px;background:#fff;color:#345b42;text-decoration:none;font-size:9px;font-weight:850;cursor:pointer;white-space:nowrap}
     .cc-product-card-edit{border-color:#176b4b;background:#176b4b;color:#fff}
     .cc-product-card-edit:hover{background:#104d38;border-color:#104d38;color:#fff}
-    .cc-product-card-delete{flex:0 0 40px;color:#a94f4b}
+    .cc-product-card-history{background:#f7faf7;color:#345b42}
+    .cc-product-card-history:hover{border-color:#b9d3c0;background:#edf7ef;color:#174f36}
+    .cc-product-card-delete{flex:0 0 36px;padding:0;color:#a94f4b}
     .cc-product-card-delete:hover{border-color:#f0caca;background:#fff3f2;color:#a53c3c}
     .cc-prod-grid-empty{grid-column:1/-1;padding:52px 20px;text-align:center;color:#829087}
     @media(max-width:1399px){.cc-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -255,7 +257,8 @@ html[data-cc-theme="dark"] .cc-products .cc-prod-grid-empty {color:#9eb2a5;}
                         </div>
                     </div>
                     <footer class="cc-product-card-footer">
-                        <a href="{{ route('products.edit', $row->product_id) }}" class="cc-product-card-edit"><i class="bi bi-pencil-square"></i> Edit product</a>
+                        <a href="{{ route('products.edit', $row->product_id) }}" class="cc-product-card-edit"><i class="bi bi-pencil-square"></i> Edit</a>
+                        <a href="{{ route('products.price-history', $row->product_id) }}" class="cc-product-card-history" title="View price history"><i class="bi bi-clock-history"></i> Price history</a>
                         <form action="{{ route('products.destroy', $row->product_id) }}" method="POST" class="delete-form">
                             @csrf @method('DELETE')
                             <button type="button" class="cc-product-card-delete btn-delete" title="Delete product" aria-label="Delete {{ $row->product_name }}"><i class="bi bi-trash3"></i></button>

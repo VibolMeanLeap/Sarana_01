@@ -36,6 +36,22 @@ class CategoryController extends Controller
         return view('admin.category.create');
     }
 
+    /** Store a category from the product form without leaving that form. */
+    public function quickStore(Request $request)
+    {
+        $validated = $request->validate([
+            'category_name' => ['required', 'string', 'min:2', 'max:255', 'unique:category,category_name'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $category = Category::create($validated);
+
+        return response()->json([
+            'id' => $category->category_id,
+            'name' => $category->category_name,
+        ], 201);
+    }
+
     // 3. រក្សាទុកទិន្នន័យប្រភេទផលិតផលថ្មីចូល Database
     public function store(Request $request)
     {

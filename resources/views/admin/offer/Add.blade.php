@@ -28,6 +28,24 @@
                         </select>
                     </div>
 
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold d-block">Where should this offer apply?</label>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="border rounded-3 p-3 h-100 d-flex gap-2 align-items-start w-100" for="scopeWebsite">
+                                    <input class="form-check-input mt-1" type="radio" name="application_scope" id="scopeWebsite" value="website" @checked(old('application_scope', 'website') === 'website') required>
+                                    <span><strong class="d-block">Website only</strong><small class="text-muted">Discount appears in the online shop and website checkout only.</small></span>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="border rounded-3 p-3 h-100 d-flex gap-2 align-items-start w-100" for="scopeBoth">
+                                    <input class="form-check-input mt-1" type="radio" name="application_scope" id="scopeBoth" value="both" @checked(old('application_scope', 'website') === 'both') required>
+                                    <span><strong class="d-block">Website + POS</strong><small class="text-muted">Automatically applies online and in the in-store POS during the scheduled dates.</small></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label for="discount" class="form-label fw-semibold">Discount percentage</label>
@@ -46,7 +64,7 @@
                         <div class="col-md-6"><label for="end_date" class="form-label fw-semibold">End date</label><input type="date" name="end_date" id="end_date" class="form-control form-control-lg" value="{{ old('end_date', now()->addDays(7)->toDateString()) }}" min="{{ old('start_date', now()->toDateString()) }}" required></div>
                     </div>
 
-                    <div class="alert alert-success bg-success-subtle border-0 mt-4 small"><i class="bi bi-lightning-charge-fill me-2"></i><strong>Automatic website banner:</strong> when the start date arrives, this offer appears in the public shop with the product image, discount and sale price. It disappears automatically after the end date.</div>
+                    <div class="alert alert-success bg-success-subtle border-0 mt-4 small"><i class="bi bi-lightning-charge-fill me-2"></i><strong>Scheduled promotion:</strong> this offer applies to the selected sales channel(s) automatically between the start and end dates. Website + POS offers also appear in the POS catalogue and checkout.</div>
                     <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-success btn-lg rounded-pill px-4"><i class="bi bi-megaphone me-2"></i>Publish offer schedule</button><a href="{{ route('offer.list') }}" class="btn btn-light btn-lg rounded-pill px-4">Cancel</a></div>
                 </form>
             </div></div>

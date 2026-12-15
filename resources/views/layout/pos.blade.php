@@ -83,33 +83,137 @@
             transform: translateY(-2px)
         }
 
+
+        /* Compact storefront-style offer presentation for the POS catalogue. */
+        .product-card.has-offer {
+            border-color: #e8eee9;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(18, 43, 29, .045);
+        }
+
+        .product-card.has-offer:hover {
+            border-color: #d5e2d8;
+            box-shadow: 0 18px 38px rgba(18, 43, 29, .11);
+        }
+
+        .product-media {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #f0f5f0, #e6eee6);
+        }
+
+        .product-sale-chip {
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: #b83e35;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(90, 24, 20, .15);
+            font-size: 9px;
+            font-weight: 900;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .product-price-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            min-width: 78px;
+            text-align: right;
+        }
+
+        .product-price-line {
+            display: flex;
+            align-items: baseline;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 4px;
+            line-height: 1.15;
+        }
+
+        .product-price-original {
+            color: #98a39b;
+            font-size: 9px;
+            font-weight: 500;
+            line-height: 1.2;
+            text-decoration: line-through;
+            white-space: nowrap;
+        }
+
+        .product-price-current {
+            color: var(--pos-green);
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -.035em;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .product-price-khr {
+            color: #7d8b82;
+            font-size: 9px;
+            font-weight: 650;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        html[data-cc-theme="dark"] .product-card.has-offer {
+            border-color: #385b43 !important;
+            background: var(--cc-theme-surface, #19271f) !important;
+            background-image: none !important;
+        }
+
+        html[data-cc-theme="dark"] .product-card.has-offer:hover {
+            border-color: #6ba77c !important;
+        }
+
+        html[data-cc-theme="dark"] .product-price-original,
+        html[data-cc-theme="dark"] .product-price-khr {
+            color: #9caf9f;
+        }
+
+        html[data-cc-theme="dark"] .product-price-current {
+            color: #99e1ad;
+        }
+
         .product-card.is-out {
             opacity: .55;
             cursor: not-allowed
         }
 
         .product-image {
+            display: block;
             width: 100%;
-            height: 102px;
+            height: 100%;
             object-fit: cover;
-            border-radius: 9px;
-            background: #f1f5f2
         }
 
         .product-placeholder {
-            height: 102px;
-            border-radius: 9px;
-            background: #f1f5f2;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f0f5f0, #e6eee6);
             color: #8ba897;
             display: grid;
             place-items: center;
-            font-size: 34px
+            font-size: 34px;
         }
 
         .product-title {
             font-weight: 700;
             font-size: 13px;
-            margin: 10px 0 4px;
+            margin: 8px 0 4px;
             line-height: 1.3
         }
 
@@ -805,11 +909,20 @@
                     item.qty += 1;
                 } else {
                     const basePrice = Number(element.dataset.price || 0);
+                    const offerId = element.dataset.offerId ? Number(element.dataset.offerId) : null;
+                    const offerPriceValue = Number(element.dataset.offerPrice || 0);
+                    const offerApplied = Boolean(offerId && offerPriceValue > 0 && offerPriceValue < basePrice);
+                    const defaultPrice = offerApplied ? offerPriceValue : basePrice;
                     cart.push({
                         id,
                         title: element.dataset.title || 'Product',
-                        price: basePrice,
+                        price: defaultPrice,
                         basePrice,
+                        defaultPrice,
+                        offerId: offerApplied ? offerId : null,
+                        offerPrice: offerApplied ? offerPriceValue : null,
+                        offerDiscount: offerApplied ? Number(element.dataset.offerDiscount || 0) : 0,
+                        offerApplied,
                         priceOverridden: false,
                         discountPercent: 0,
                         qty: 1,
@@ -1006,6 +1119,13 @@
                         unit.className = 'text-muted';
                         unit.textContent = money(item.price) + ' each';
                         priceTools.appendChild(unit);
+                        const automaticOfferActive = Boolean(item.offerApplied && !item.priceOverridden);
+                        if (automaticOfferActive) {
+                            const offerBadge = document.createElement('span');
+                            offerBadge.className = 'badge rounded-pill bg-success-subtle text-success';
+                            offerBadge.textContent = `Offer ${Number(item.offerDiscount || 0).toFixed(2).replace(/\.00$/, '')}% OFF`;
+                            priceTools.appendChild(offerBadge);
+                        }
                         if (item.priceOverridden) {
                             const adjusted = document.createElement('span');
                             adjusted.className = 'badge rounded-pill text-bg-warning';
@@ -1016,13 +1136,20 @@
                             priceTools.appendChild(makeButton('Edit price', 'btn-pos-price-edit', () =>
                                 openPriceOverride(item.id), 'Adjust the price for this order only'));
                         }
-                        if (maximumDiscountPercent > 0) {
+                        if (maximumDiscountPercent > 0 && !automaticOfferActive) {
                             const hasLineDiscount = Number(item.discountPercent || 0) > 0;
                             const discountLabel = hasLineDiscount
                                 ? `${Number(item.discountPercent).toFixed(2).replace(/\.00$/, '')}% discount · Edit`
                                 : 'Set discount';
                             priceTools.appendChild(makeButton(discountLabel, 'btn-pos-discount-set', () =>
                                 openItemDiscount(item.id), 'Choose a discount for this product only'));
+                        }
+                        if (automaticOfferActive) {
+                            const saving = document.createElement('span');
+                            saving.className = 'cart-line-savings';
+                            const offerSaving = Math.round(((item.basePrice - item.price) * item.qty + Number.EPSILON) * 100) / 100;
+                            saving.textContent = 'Offer savings ' + money(offerSaving);
+                            priceTools.appendChild(saving);
                         }
                         if (Number(item.discountPercent || 0) > 0) {
                             const saving = document.createElement('span');
@@ -1055,9 +1182,13 @@
                         qtyCell.appendChild(qtyWrap);
                         const totalCell = document.createElement('td');
                         totalCell.className = 'text-end fw-bold';
-                        const lineSubtotal = Math.round((item.price * item.qty + Number.EPSILON) * 100) / 100;
-                        const lineDiscount = Math.round((lineSubtotal * Number(item.discountPercent || 0) / 100 + Number.EPSILON) * 100) / 100;
-                        const lineTotal = Math.max(0, Math.round((lineSubtotal - lineDiscount + Number.EPSILON) * 100) / 100);
+                        const offerActiveForLine = Boolean(item.offerApplied && !item.priceOverridden);
+                        const lineSubtotalUnit = offerActiveForLine ? item.basePrice : item.price;
+                        const lineSubtotal = Math.round((lineSubtotalUnit * item.qty + Number.EPSILON) * 100) / 100;
+                        const offerSaving = offerActiveForLine ? Math.round(((item.basePrice - item.price) * item.qty + Number.EPSILON) * 100) / 100 : 0;
+                        const manualSaving = Math.round((item.price * item.qty * Number(item.discountPercent || 0) / 100 + Number.EPSILON) * 100) / 100;
+                        const lineDiscount = Math.round((offerSaving + manualSaving + Number.EPSILON) * 100) / 100;
+                        const lineTotal = Math.max(0, Math.round((item.price * item.qty - manualSaving + Number.EPSILON) * 100) / 100);
                         if (lineDiscount > 0) {
                             const originalAmount = document.createElement('small');
                             originalAmount.className = 'd-block text-muted text-decoration-line-through';
@@ -1077,16 +1208,28 @@
             }
 
             function calculateTotals() {
-                const subtotal = Math.round((cart.reduce((sum, item) => sum + item.price * item.qty, 0) + Number.EPSILON) * 100) / 100;
+                // The promotional unit price is already the sale price stored on the order line.
+                // Keep the order subtotal aligned with the backend and show offer savings as
+                // informational only, otherwise the promotion would be deducted twice.
+                const subtotal = Math.round((cart.reduce((sum, item) =>
+                    sum + Number(item.price || 0) * Number(item.qty || 0), 0) + Number.EPSILON) * 100) / 100;
                 const discountAmount = Math.round((cart.reduce((sum, item) => {
-                    const lineSubtotal = Math.round((item.price * item.qty + Number.EPSILON) * 100) / 100;
-                    return sum + Math.round((lineSubtotal * Number(item.discountPercent || 0) / 100 + Number.EPSILON) * 100) / 100;
+                    const manualSaving = Number(item.price || 0) * Number(item.qty || 0) * Number(item.discountPercent || 0) / 100;
+                    return sum + Math.round((manualSaving + Number.EPSILON) * 100) / 100;
+                }, 0) + Number.EPSILON) * 100) / 100;
+                const offerSavings = Math.round((cart.reduce((sum, item) => {
+                    const hasAutomaticOffer = Boolean(item.offerApplied && !item.priceOverridden);
+                    return sum + (hasAutomaticOffer ? Math.max(0, Number(item.basePrice || 0) - Number(item.price || 0)) * Number(item.qty || 0) : 0);
                 }, 0) + Number.EPSILON) * 100) / 100;
                 const fee = isDeliverySelected() ? deliveryFee : 0;
                 const total = Math.max(0, Math.round((subtotal + fee - discountAmount + Number.EPSILON) * 100) / 100);
                 subtotalEl.textContent = money(subtotal);
                 const discountTotalEl = document.getElementById('discountTotal');
                 if (discountTotalEl) discountTotalEl.textContent = '−' + money(discountAmount);
+                const offerSavingsRow = document.getElementById('automaticOfferSavingsRow');
+                const offerSavingsTotalEl = document.getElementById('automaticOfferSavingsTotal');
+                if (offerSavingsRow) offerSavingsRow.hidden = offerSavings <= 0;
+                if (offerSavingsTotalEl) offerSavingsTotalEl.textContent = money(offerSavings);
                 totalEl.textContent = money(total);
                 payButton.textContent = 'Checkout · ' + money(total);
                 payButton.disabled = cart.length === 0;
@@ -1185,7 +1328,7 @@
                     showPriceOverrideError('Enter a valid price between $0.00 and $99,999,999.99.');
                     return;
                 }
-                const priceWillChange = Math.abs(nextPrice - item.basePrice) >= 0.005;
+                const priceWillChange = Math.abs(nextPrice - Number(item.defaultPrice ?? item.basePrice)) >= 0.005;
                 const reason = (document.getElementById('priceOverrideReason')?.value || '').trim();
                 if (priceWillChange && !reason) {
                     showPriceOverrideError('Enter a reason for this price change.');
@@ -1193,7 +1336,9 @@
                     return;
                 }
                 item.price = Math.round((nextPrice + Number.EPSILON) * 100) / 100;
-                item.priceOverridden = Math.abs(item.price - item.basePrice) >= 0.005;
+                item.priceOverridden = Math.abs(item.price - Number(item.defaultPrice ?? item.basePrice)) >= 0.005;
+                item.offerApplied = Boolean(item.offerId && !item.priceOverridden);
+                item.discountPercent = item.offerApplied ? 0 : Number(item.discountPercent || 0);
                 item.overrideReason = item.priceOverridden ? reason : null;
                 priceOverrideModal?.hide();
                 renderCart();
@@ -1201,8 +1346,10 @@
             document.getElementById('resetProductPriceBtn')?.addEventListener('click', () => {
                 const item = cart.find(row => row.id === editingPriceItemId);
                 if (!item) return;
-                item.price = item.basePrice;
+                item.price = Number(item.defaultPrice ?? item.basePrice);
                 item.priceOverridden = false;
+                item.offerApplied = Boolean(item.offerId);
+                item.discountPercent = 0;
                 item.overrideReason = null;
                 priceOverrideModal?.hide();
                 renderCart();
@@ -1255,13 +1402,20 @@
                 column.dataset.id = String(product.id);
                 column.dataset.title = product.name || 'Product';
                 column.dataset.price = String(product.price || 0);
+                column.dataset.offerId = product.offer_id ? String(product.offer_id) : '';
+                column.dataset.offerPrice = product.offer_price !== null && product.offer_price !== undefined ? String(product.offer_price) : '';
+                column.dataset.offerDiscount = product.offer_discount !== null && product.offer_discount !== undefined ? String(product.offer_discount) : '';
                 column.dataset.stock = String(product.qty || 0);
                 column.dataset.stockTracked = product.stock_tracked ? '1' : '0';
                 column.dataset.unitsSold = String(product.units_sold || 0);
 
                 const isOut = Boolean(product.stock_tracked) && Number(product.qty || 0) < 1;
+                const hasOffer = Boolean(product.offer_id && Number(product.offer_price || 0) > 0 && Number(product.offer_price) < Number(product.price || 0));
                 const card = document.createElement('div');
-                card.className = 'product-card' + (isOut ? ' is-out' : '');
+                card.className = 'product-card' + (isOut ? ' is-out' : '') + (hasOffer ? ' has-offer' : '');
+
+                const media = document.createElement('div');
+                media.className = 'product-media';
 
                 if (product.image_url) {
                     const image = document.createElement('img');
@@ -1279,15 +1433,28 @@
                     }, {
                         once: true
                     });
-                    card.appendChild(image);
+                    media.appendChild(image);
                 } else {
                     const placeholder = document.createElement('div');
                     placeholder.className = 'product-placeholder';
                     const icon = document.createElement('i');
                     icon.className = 'bi bi-cup-hot';
                     placeholder.appendChild(icon);
-                    card.appendChild(placeholder);
+                    media.appendChild(placeholder);
                 }
+
+                if (hasOffer) {
+                    const saleChip = document.createElement('span');
+                    saleChip.className = 'product-sale-chip';
+                    const saleIcon = document.createElement('i');
+                    saleIcon.className = 'bi bi-lightning-fill';
+                    const saleText = document.createElement('span');
+                    saleText.textContent = Number(product.offer_discount || 0).toFixed(2).replace(/\.00$/, '') + '% OFF';
+                    saleChip.append(saleIcon, saleText);
+                    media.appendChild(saleChip);
+                }
+
+                card.appendChild(media);
 
                 const details = document.createElement('div');
                 details.className = 'd-flex justify-content-between align-items-start gap-1';
@@ -1317,14 +1484,30 @@
                     categoryWrap.appendChild(soldBadge);
                 }
                 const priceWrap = document.createElement('span');
-                priceWrap.className = 'text-end';
-                const price = document.createElement('span');
-                price.className = 'product-price d-block';
-                price.textContent = money(product.price || 0);
-                const priceKhr = document.createElement('small');
-                priceKhr.className = 'text-muted';
-                priceKhr.textContent = moneyKhr(product.price || 0);
-                priceWrap.append(price, priceKhr);
+                priceWrap.className = 'product-price-stack';
+                if (hasOffer) {
+                    const priceLine = document.createElement('span');
+                    priceLine.className = 'product-price-line';
+                    const price = document.createElement('span');
+                    price.className = 'product-price-current';
+                    price.textContent = money(product.offer_price);
+                    const original = document.createElement('small');
+                    original.className = 'product-price-original';
+                    original.textContent = money(product.price || 0);
+                    const priceKhr = document.createElement('small');
+                    priceKhr.className = 'product-price-khr';
+                    priceKhr.textContent = moneyKhr(product.offer_price);
+                    priceLine.append(price, original);
+                    priceWrap.append(priceLine, priceKhr);
+                } else {
+                    const price = document.createElement('span');
+                    price.className = 'product-price-current';
+                    price.textContent = money(product.price || 0);
+                    const priceKhr = document.createElement('small');
+                    priceKhr.className = 'product-price-khr';
+                    priceKhr.textContent = moneyKhr(product.price || 0);
+                    priceWrap.append(price, priceKhr);
+                }
                 footer.append(categoryWrap, priceWrap);
                 card.append(details, footer);
                 column.appendChild(card);
@@ -1359,9 +1542,20 @@
                             .MAX_SAFE_INTEGER;
                         item.tracksStock = Boolean(latest.stock_tracked);
                         item.basePrice = Number(latest.price || 0);
-                        // Keep any deliberate per-order override, but synchronize normal
-                        // cart prices to the newly refreshed catalogue price.
-                        if (!item.priceOverridden) item.price = item.basePrice;
+                        const latestOfferPrice = Number(latest.offer_price || 0);
+                        const latestHasOffer = Boolean(latest.offer_id && latestOfferPrice > 0 && latestOfferPrice < item.basePrice);
+                        item.offerId = latestHasOffer ? Number(latest.offer_id) : null;
+                        item.offerPrice = latestHasOffer ? latestOfferPrice : null;
+                        item.offerDiscount = latestHasOffer ? Number(latest.offer_discount || 0) : 0;
+                        item.defaultPrice = latestHasOffer ? latestOfferPrice : item.basePrice;
+                        // Refresh the authoritative display price when no manual override is active.
+                        if (!item.priceOverridden) {
+                            item.price = item.defaultPrice;
+                            item.offerApplied = latestHasOffer;
+                            if (latestHasOffer) item.discountPercent = 0;
+                        } else {
+                            item.offerApplied = false;
+                        }
                     }
                 });
                 if (cart.length) renderCart();

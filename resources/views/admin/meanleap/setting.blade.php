@@ -293,6 +293,52 @@
             </div>
         </div>
 
+        @if ($masterAccount)
+            <div class="alert border rounded-4 d-flex flex-wrap align-items-center gap-3 mb-3"
+                style="background:rgba(213,166,77,.10);border-color:rgba(213,166,77,.40)!important">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                    style="width:46px;height:46px;background:rgba(213,166,77,.20);color:#9b6a14">
+                    <i class="bi bi-crown-fill fs-4"></i>
+                </span>
+                <div class="flex-grow-1">
+                    <div class="fw-bold">Master Account configured</div>
+                    <div class="small text-muted">{{ $masterAccount->name }} · {{ $masterAccount->username }} is the protected owner account for this store.</div>
+                </div>
+                <span class="badge rounded-pill px-3 py-2" style="background:#d7a84e;color:#30220a">OWNER PROTECTED</span>
+            </div>
+        @else
+            <section class="settings-card p-3 p-md-4 mb-3" style="border:1px solid rgba(213,166,77,.55)!important">
+                <div class="d-flex flex-wrap align-items-start gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                        style="width:48px;height:48px;background:rgba(213,166,77,.18);color:#9b6a14">
+                        <i class="bi bi-crown-fill fs-4"></i>
+                    </span>
+                    <div class="flex-grow-1">
+                        <h3 class="h6 fw-bold mb-1">Set up your Master Account</h3>
+                        <p class="small text-muted mb-2">No Master Account has been assigned yet. Sign in using the intended store owner's active Administrator account, then confirm its current password below. This one-time action protects that account from deactivation, deletion, role changes and password changes by other staff.</p>
+                        <div class="small fw-semibold mb-2">You are signed in as: {{ auth()->user()->name }} ({{ auth()->user()->username }})</div>
+                        <form method="POST" action="{{ route('setting.staff.update', auth()->id()) }}" class="row g-2 align-items-end" data-validation-form>
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="claim_master_account" value="1">
+                            <div class="col-12 col-md-6">
+                                <label for="master_claim_current_password" class="form-label small fw-semibold">Confirm your current password</label>
+                                <input id="master_claim_current_password" name="current_password" type="password"
+                                    class="form-control" autocomplete="current-password" required>
+                                @error('current_password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-12 col-md-auto">
+                                <button type="submit" class="btn rounded-pill px-4 fw-bold" style="background:#d7a84e;color:#30220a">
+                                    <i class="bi bi-shield-lock-fill me-1"></i> Make my account Master
+                                </button>
+                            </div>
+                            @error('account')<div class="col-12"><div class="text-danger small">{{ $message }}</div></div>@enderror
+                        </form>
+                    </div>
+                </div>
+            </section>
+        @endif
+
         <div class="row g-3 mb-3">
             <div class="col-12 col-sm-4">
                 <div class="settings-stat">
@@ -459,7 +505,11 @@
                                                 <div class="d-flex align-items-center gap-2"><span
                                                         class="settings-avatar">{{ strtoupper(substr($staff->name, 0, 1)) }}</span>
                                                     <div>
-                                                        <div class="fw-bold">{{ $staff->name }}</div>
+                                                        <div class="fw-bold">{{ $staff->name }}
+                                                            @if ($staff->is_master_account)
+                                                                <span class="badge rounded-pill ms-1" style="background:#d7a84e;color:#30220a"><i class="bi bi-crown-fill me-1"></i>MASTER</span>
+                                                            @endif
+                                                        </div>
                                                         <div class="small text-muted">{{ $staff->username }} ·
                                                             {{ $staff->email }}</div>
                                                     </div>
@@ -472,20 +522,27 @@
                                                     class="settings-status {{ strtolower($staff->status) === 'active' ? 'active' : 'inactive' }}">{{ ucfirst($staff->status) }}</span>
                                             </td>
                                             <td class="text-end pe-4">
-                                                <div class="d-inline-flex gap-1"><a
-                                                        href="{{ route('setting.staff.edit', $staff->user_id) }}"
-                                                        class="btn btn-sm btn-outline-secondary rounded-pill"><i
-                                                            class="bi bi-pencil-square me-1"></i>Edit</a>
-                                                    @if (
+                                                <div class="d-inline-flex gap-1 align-items-center">
+                                                    @if (!$staff->is_master_account || (int) $staff->user_id === (int) auth()->id())
+                                                        <a href="{{ route('setting.staff.edit', $staff->user_id) }}"
+                                                            class="btn btn-sm btn-outline-secondary rounded-pill">
+                                                            <i class="bi bi-pencil-square me-1"></i>{{ $staff->is_master_account ? 'My account' : 'Edit' }}
+                                                        </a>
+                                                    @else
+                                                        <span class="badge rounded-pill text-bg-light border"><i class="bi bi-lock-fill me-1"></i>Protected</span>
+                                                    @endif
+
+                                                    @if (!$staff->is_master_account && (
                                                         ((int) $staff->user_id !== (int) auth()->id() && strtolower((string) $staff->role?->role_name) !== 'admin') ||
-                                                            ((int) $staff->user_id !== (int) auth()->id() && $activeAdmins > 1))
+                                                        ((int) $staff->user_id !== (int) auth()->id() && $activeAdmins > 1)
+                                                    ))
                                                         @if (strtolower($staff->status) === 'active')
                                                             <form method="POST"
                                                                 action="{{ route('setting.staff.deactivate', $staff->user_id) }}"
                                                                 class="d-inline"
                                                                 onsubmit="return confirm('Deactivate this staff account? Historical records will be preserved.');">
-                                                                @csrf @method('DELETE')<button type="submit"
-                                                                    class="btn btn-sm btn-outline-danger rounded-pill">Deactivate</button>
+                                                                @csrf @method('DELETE')
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Deactivate</button>
                                                             </form>
                                                         @endif
                                                     @endif
@@ -501,8 +558,7 @@
                 </section>
                 <div class="alert alert-light border rounded-4 mt-3 small mb-0"><i
                         class="bi bi-info-circle-fill text-success me-2"></i><strong>Security:</strong> You cannot
-                    deactivate your own administrator account or the last active administrator. Staff history is retained;
-                    deactivation is safer than deleting accounts.</div>
+                    deactivate your own administrator account or the last active administrator. The gold Master badge marks the store owner account; it cannot be deactivated, deleted or edited by another staff member. Staff history is retained; deactivation is safer than deleting accounts.</div>
             </div>
         </div>
     </section>

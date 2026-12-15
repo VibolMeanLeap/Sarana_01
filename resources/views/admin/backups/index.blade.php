@@ -229,8 +229,7 @@
                 <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.15em;color:#e9c890"><i
                         class="bi bi-shield-lock me-2"></i>Data protection centre</div>
                 <h1 class="h2 fw-bold mb-2">Backups & restore</h1>
-                <p class="text-white-50 mb-0" style="max-width:690px">Protect your coffee shop records, products, stock
-                    history, orders, settings, product photos and shop logo in one downloadable archive.</p>
+                <p class="text-white-50 mb-0" style="max-width:690px">Protect your database, products, stock history, orders, settings, product photos, shop logo and private purchase receipt attachments in one downloadable archive.</p>
             </div>
             <button class="btn btn-light rounded-pill fw-bold px-4 py-2" type="button" data-bs-toggle="modal"
                 data-bs-target="#createBackupModal">
@@ -275,7 +274,7 @@
                                 <span class="backup-modal-check"><i class="bi bi-images"></i></span>
                                 <div>
                                     <div class="fw-semibold">Shop images and uploaded files</div>
-                                    <div class="small backup-muted">Product photos, shop logo and managed storage files
+                                    <div class="small backup-muted">Product photos, shop logo and private purchase receipt attachments
                                     </div>
                                 </div>
                             </div>
@@ -407,10 +406,7 @@
             <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
             <div>
                 <div class="fw-bold text-danger mb-1">Important: restoring replaces current data</div>
-                <div class="small text-dark">Restore overwrites the configured MySQL/MariaDB database and the managed
-                    folders <code>public/images</code>, <code>public/uploads</code> and <code>storage/app/public</code>. A
-                    pre-restore backup is automatically created first. Do not close the browser or stop the server while a
-                    restore is running.</div>
+                <div class="small text-dark">Restore replaces the configured MySQL/MariaDB database and the managed upload folders, including <code>storage/app/private/purchase-receipts</code>. Sarana checks the backup checksum, migration history and compatibility before importing. Only migrations introduced after a version 2 backup are applied; legacy archives are restored conservatively. If an import or migration fails, Sarana attempts to restore the pre-restore database automatically.</div>
             </div>
         </div>
     </section>
@@ -531,18 +527,39 @@
                                     <div class="small backup-muted">
                                         {{ $backup['database'] ? 'Database: ' . $backup['database'] : 'Manifest unavailable' }}
                                     </div>
+                                    @if (!empty($backup['format_version']))
+                                        <div class="small backup-muted">
+                                            v{{ $backup['format_version'] }}
+                                            @if (!empty($backup['framework_version']))
+                                                · Laravel {{ $backup['framework_version'] }}
+                                            @endif
+                                            @if (!is_null($backup['migration_count']))
+                                                · {{ $backup['migration_count'] }} migrations
+                                                @if (($backup['missing_migration_count'] ?? 0) > 0)
+                                                    <span class="text-warning fw-semibold">· {{ $backup['missing_migration_count'] }} applied migration source file(s) missing</span>
+                                                @endif
+                                            @else
+                                                · Legacy schema metadata
+                                            @endif
+                                            @if ((int) $backup['format_version'] >= 2)
+                                                · {{ $backup['purchase_receipt_count'] ?? 0 }} purchase receipts
+                                            @else
+                                                · purchase receipts not included in this legacy archive
+                                            @endif
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="text-nowrap">{{ $humanSize($backup['size']) }}</td>
                                 <td>{{ $backup['file_count'] === null ? '—' : $backup['file_count'] }}</td>
                                 <td><span
-                                        class="badge rounded-pill {{ $backup['status'] === 'Ready' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $backup['status'] }}</span>
+                                        class="badge rounded-pill {{ $backup['status'] === 'Ready' ? 'text-bg-success' : ($backup['status'] === 'Ready with warning' ? 'text-bg-warning' : 'text-bg-secondary') }}">{{ $backup['status'] }}</span>
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="backup-row-actions">
                                         <a class="btn btn-sm btn-outline-success rounded-pill"
                                             href="{{ route('admin.backups.download', $backup['filename']) }}"><i
                                                 class="bi bi-download me-1"></i>Download</a>
-                                        @if ($backup['status'] === 'Ready')
+                                        @if (in_array($backup['status'], ['Ready', 'Ready with warning'], true))
                                             <form method="POST"
                                                 action="{{ route('admin.backups.restore', $backup['filename']) }}"
                                                 class="backup-restore-form">

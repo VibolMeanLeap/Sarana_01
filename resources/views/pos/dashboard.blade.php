@@ -63,19 +63,30 @@
                 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" id="productGrid">
                     @forelse($products as $product)
                         @php($hasImage = $product->image && file_exists(public_path('images/' . $product->image)))
+                        @php($hasPosOffer = $product->pos_offer_price !== null && (float) $product->pos_offer_price > 0 && (float) $product->pos_offer_price < (float) $product->price)
                         <div class="col product-item" data-category="{{ $product->category_id ?? 'none' }}"
                             data-id="{{ $product->product_id }}" data-title="{{ $product->product_name }}"
-                            data-price="{{ (float) $product->price }}" data-stock="{{ (int) $product->qty }}"
+                            data-price="{{ (float) $product->price }}"
+                            data-offer-id="{{ $product->pos_offer_id ?? '' }}"
+                            data-offer-price="{{ $product->pos_offer_price !== null ? number_format((float) $product->pos_offer_price, 2, '.', '') : '' }}"
+                            data-offer-discount="{{ $product->pos_offer_discount ?? '' }}"
+                            data-stock="{{ (int) $product->qty }}"
                             data-stock-tracked="{{ $product->isStockTracked() ? '1' : '0' }}"
                             data-units-sold="{{ (int) ($product->units_sold ?? 0) }}">
                             <div
-                                class="product-card {{ $product->isStockTracked() && (int) $product->qty < 1 ? 'is-out' : '' }}">
-                                @if ($hasImage)
-                                    <img class="product-image" src="{{ asset('images/' . $product->image) }}"
-                                        alt="{{ $product->product_name }}">
-                                @else
-                                    <div class="product-placeholder"><i class="bi bi-cup-hot"></i></div>
-                                @endif
+                                class="product-card {{ $product->isStockTracked() && (int) $product->qty < 1 ? 'is-out' : '' }} {{ $hasPosOffer ? 'has-offer' : '' }}">
+                                <div class="product-media">
+                                    @if ($hasImage)
+                                        <img class="product-image" src="{{ asset('images/' . $product->image) }}"
+                                            alt="{{ $product->product_name }}" loading="lazy">
+                                    @else
+                                        <div class="product-placeholder"><i class="bi bi-cup-hot"></i></div>
+                                    @endif
+                                    @if ($hasPosOffer)
+                                        <span class="product-sale-chip"><i class="bi bi-lightning-fill"></i>
+                                            {{ rtrim(rtrim(number_format((float) $product->pos_offer_discount, 2), '0'), '.') }}% OFF</span>
+                                    @endif
+                                </div>
                                 <div class="d-flex justify-content-between align-items-start gap-1">
                                     <div class="product-title">{{ $product->product_name }}</div><span
                                         class="stock-pill {{ $product->isStockTracked() && (int) $product->qty < 1 ? 'out' : '' }}">{{ $product->isStockTracked() ? ((int) $product->qty < 1 ? 'Sold out' : (int) $product->qty . ' left') : 'Non-stock' }}</span>
@@ -90,9 +101,18 @@
                                                 sold</span>
                                         @endif
                                     </span>
-                                    <span class="text-end"><span
-                                            class="product-price d-block">${{ number_format((float) $product->price, 2) }}</span><small
-                                            class="text-muted">៛{{ number_format((float) $product->price * $exchangeRate, 0) }}</small></span>
+                                    <span class="product-price-stack">
+                                        @if ($hasPosOffer)
+                                            <span class="product-price-line">
+                                                <span class="product-price-current">${{ number_format((float) $product->pos_offer_price, 2) }}</span>
+                                                <small class="product-price-original">${{ number_format((float) $product->price, 2) }}</small>
+                                            </span>
+                                            <small class="product-price-khr">៛{{ number_format((float) $product->pos_offer_price * $exchangeRate, 0) }}</small>
+                                        @else
+                                            <span class="product-price-current">${{ number_format((float) $product->price, 2) }}</span>
+                                            <small class="product-price-khr">៛{{ number_format((float) $product->price * $exchangeRate, 0) }}</small>
+                                        @endif
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -144,7 +164,9 @@
                     </div>
                     <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><strong
                             id="subTotal">$0.00</strong></div>
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Discount value</span><strong
+                    <div class="d-flex justify-content-between mb-2" id="automaticOfferSavingsRow" hidden><span class="text-muted">Offer savings (already included)</span><strong
+                            id="automaticOfferSavingsTotal" class="text-success">$0.00</strong></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Manual discount</span><strong
                             id="discountTotal" class="text-danger">−$0.00</strong></div>
                     <div class="d-flex justify-content-between align-items-center pt-3 mt-2 border-top"><span
                             class="fw-bold fs-6">Amount due</span><strong class="fs-4" style="color:var(--pos-green)"
@@ -269,5 +291,9 @@
             </div>
         </div>
     </div>
+    @endif
+
+    @if (!empty($receiptOrder))
+        @include('pos.partials.receipt-modal', ['order' => $receiptOrder])
     @endif
 @endsection

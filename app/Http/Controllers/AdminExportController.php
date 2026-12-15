@@ -88,6 +88,8 @@ class AdminExportController extends Controller
             'search' => ['nullable', 'string', 'max:120'],
             'staff_id' => ['nullable', 'regex:/^(website|[1-9][0-9]*)$/'],
             'staff_role' => ['nullable', 'in:admin,cashier'],
+            'performance_channel' => ['nullable', 'in:all,website,pos'],
+            'performance_offer_id' => ['nullable', 'integer', 'exists:offers,offer_id'],
         ]);
 
         // Validate every legacy date-field alias used by the admin tabs, while
@@ -110,6 +112,7 @@ class AdminExportController extends Controller
             'staff-accounts' => $this->staffAccounts($request),
             'accounting-categories' => $this->accountingCategories($request),
             'offers' => $this->offers($request),
+            'offer-performance' => $this->offerPerformance($request),
             'orders' => $this->orders($request),
             'order-items' => $this->orderItems($request),
             'purchases' => $this->purchases($request),
@@ -295,6 +298,129 @@ class AdminExportController extends Controller
         $query->orderBy($this->sortColumn($request, ['offer_id' => 'o.offer_id', 'start_date' => 'o.start_date', 'end_date' => 'o.end_date', 'discount' => 'o.discount'], 'o.start_date'), $this->sortDirection($request));
 
         return $this->report('Promotional Offers', ['Offer ID', 'Product', 'Category', 'Regular Price (USD)', 'Discount (%)', 'Offer Price (USD)', 'Start Date', 'End Date'], $query);
+    }
+
+    /**
+     * Export the same paid offer-attributed order lines shown in Offer Performance.
+     * Summary metrics include paid sales and pending orders; details respect the
+     * selected date range, sales channel, and offer filters across the full dataset.
+     */
+    private function offerPerformance(Request $request): array
+    {
+        // Offer Performance defaults to All time. Preserve that behavior when
+        // export links are opened without an explicit date preset.
+        if (! $request->filled('date_preset')
+            && ! $request->filled('performance_from')
+            && ! $request->filled('performance_to')) {
+            $request->query->set('date_preset', 'all');
+        }
+
+        $dateFilter = AdminDateFilter::resolve($request, 'performance_from', 'performance_to');
+        $selectedChannel = $request->input('performance_channel', 'all');
+        $selectedOfferId = $request->filled('performance_offer_id')
+            ? (int) $request->input('performance_offer_id')
+            : null;
+
+        $makeBaseQuery = function () use ($dateFilter, $selectedChannel, $selectedOfferId) {
+            $query = DB::table('order_items as oi')
+                ->join('orders as o', 'o.order_id', '=', 'oi.order_id')
+                ->whereIn('o.order_source', ['website', 'pos'])
+                ->when($selectedChannel !== 'all', fn ($builder) => $builder->where('o.order_source', $selectedChannel))
+                ->where(function ($builder): void {
+                    $builder->whereNull('o.order_status')->orWhere('o.order_status', '<>', 'cancelled');
+                })
+                ->whereNotNull('oi.applied_offer_id')
+                ->when($selectedOfferId, fn ($builder) => $builder->where('oi.applied_offer_id', $selectedOfferId));
+
+            AdminDateFilter::apply($query, 'o.order_date', $dateFilter);
+
+            return $query;
+        };
+
+        $paidQuery = $makeBaseQuery()->where('o.is_paid', true);
+        $pendingQuery = $makeBaseQuery()->where(function ($builder): void {
+            $builder->where('o.is_paid', false)->orWhereNull('o.is_paid');
+        });
+
+        $paidTotals = (clone $paidQuery)->selectRaw('
+            COUNT(DISTINCT o.order_id) AS order_count,
+            COALESCE(SUM(oi.quantity), 0) AS unit_count,
+            COALESCE(SUM(COALESCE(oi.applied_offer_regular_price, oi.price) * oi.quantity), 0) AS gross_sales,
+            COALESCE(SUM(oi.applied_offer_discount_amount), 0) AS discount_given,
+            COALESCE(SUM(oi.price * oi.quantity), 0) AS net_sales
+        ')->first();
+
+        $pendingTotals = (clone $pendingQuery)->selectRaw('
+            COUNT(DISTINCT o.order_id) AS order_count,
+            COALESCE(SUM(oi.quantity), 0) AS unit_count
+        ')->first();
+
+        $paidByChannel = (clone $paidQuery)
+            ->selectRaw('LOWER(o.order_source) AS source_name, COUNT(DISTINCT o.order_id) AS order_count, COALESCE(SUM(oi.quantity), 0) AS unit_count, COALESCE(SUM(COALESCE(oi.applied_offer_regular_price, oi.price) * oi.quantity), 0) AS gross_sales, COALESCE(SUM(oi.applied_offer_discount_amount), 0) AS discount_given, COALESCE(SUM(oi.price * oi.quantity), 0) AS net_sales')
+            ->groupBy('source_name')
+            ->get()
+            ->keyBy('source_name');
+
+        $detailsQuery = (clone $paidQuery)
+            ->leftJoin('customer as c', 'c.customer_id', '=', 'o.customer_id')
+            ->select([
+                'o.order_id as Order_ID',
+                'o.order_source as Channel',
+                'o.order_date as Order_Date',
+                'c.name as Customer',
+                'oi.applied_offer_id as Offer_ID',
+                'oi.applied_offer_product_name as Offer_Product',
+                'oi.quantity as Quantity',
+                DB::raw('COALESCE(oi.applied_offer_regular_price, oi.price) as Regular_Unit_USD'),
+                'oi.price as Offer_Unit_USD',
+                'oi.applied_offer_discount_percent as Discount_Percent',
+                'oi.applied_offer_discount_amount as Discount_USD',
+                DB::raw('(COALESCE(oi.price, 0) * COALESCE(oi.quantity, 0)) as Net_Line_USD'),
+            ])
+            ->orderByDesc('o.order_date')
+            ->orderByDesc('oi.order_item_id');
+
+        $report = $this->report(
+            'Offer Performance',
+            [
+                'Order ID', 'Channel', 'Order Date', 'Customer', 'Offer ID', 'Offer Product',
+                'Quantity', 'Regular Unit (USD)', 'Offer Unit (USD)', 'Discount (%)',
+                'Discount (USD)', 'Net Line (USD)',
+            ],
+            $detailsQuery,
+            [
+                'Quantity' => 'Quantity',
+                'Discount (USD)' => 'Discount_USD',
+                'Net Line (USD)' => 'Net_Line_USD',
+            ]
+        );
+
+        $websiteChannel = $paidByChannel->get('website');
+        $posChannel = $paidByChannel->get('pos');
+        $channelSummary = static function ($channel): string {
+            return number_format((int) ($channel->order_count ?? 0)).' orders · '
+                .number_format((int) ($channel->unit_count ?? 0)).' units · Net $'
+                .number_format((float) ($channel->net_sales ?? 0), 2)
+                .' · Discount $'.number_format((float) ($channel->discount_given ?? 0), 2);
+        };
+        $report['summaryItems'] = [
+            'Sales channel' => match ($selectedChannel) {
+                'website' => 'Website',
+                'pos' => 'POS',
+                default => 'All channels',
+            },
+            'Paid orders' => number_format((int) ($paidTotals->order_count ?? 0)),
+            'Units sold' => number_format((int) ($paidTotals->unit_count ?? 0)),
+            'Gross sales' => '$'.number_format((float) ($paidTotals->gross_sales ?? 0), 2),
+            'Discount given' => '$'.number_format((float) ($paidTotals->discount_given ?? 0), 2),
+            'Net offer sales' => '$'.number_format((float) ($paidTotals->net_sales ?? 0), 2),
+            'Pending offer orders' => number_format((int) ($pendingTotals->order_count ?? 0)),
+            'Pending units' => number_format((int) ($pendingTotals->unit_count ?? 0)),
+            'Website performance' => $channelSummary($websiteChannel),
+            'POS performance' => $channelSummary($posChannel),
+        ];
+
+        return $report;
     }
 
     private function orders(Request $request): array
@@ -596,7 +722,7 @@ class AdminExportController extends Controller
     private function filterSummary(Request $request): string
     {
         $labels = [];
-        foreach (['search' => 'Search', 'category_id' => 'Category ID', 'category' => 'Category ID', 'product_id' => 'Product ID', 'order_id' => 'Order ID', 'supplier_id' => 'Supplier ID', 'status' => 'Status', 'payment_status' => 'Payment', 'order_status' => 'Order status', 'source' => 'Source', 'staff_id' => 'Staff ID', 'staff_role' => 'Staff role', 'date_preset' => 'Date range', 'period' => 'Period', 'rating' => 'Rating', 'type' => 'Type', 'role' => 'Role', 'start_date' => 'From', 'date_from' => 'From', 'from' => 'From', 'end_date' => 'To', 'date_to' => 'To', 'to' => 'To'] as $key => $label) {
+        foreach (['search' => 'Search', 'category_id' => 'Category ID', 'category' => 'Category ID', 'product_id' => 'Product ID', 'order_id' => 'Order ID', 'supplier_id' => 'Supplier ID', 'status' => 'Status', 'payment_status' => 'Payment', 'order_status' => 'Order status', 'source' => 'Source', 'staff_id' => 'Staff ID', 'staff_role' => 'Staff role', 'date_preset' => 'Date range', 'period' => 'Period', 'rating' => 'Rating', 'type' => 'Type', 'role' => 'Role', 'start_date' => 'From', 'date_from' => 'From', 'from' => 'From', 'end_date' => 'To', 'date_to' => 'To', 'to' => 'To', 'performance_from' => 'Performance from', 'performance_to' => 'Performance to', 'performance_channel' => 'Sales channel', 'performance_offer_id' => 'Offer ID'] as $key => $label) {
             if ($request->filled($key)) $labels[] = $label.': '.$request->input($key);
         }
         return $labels ? implode(' · ', array_unique($labels)) : 'All records';
